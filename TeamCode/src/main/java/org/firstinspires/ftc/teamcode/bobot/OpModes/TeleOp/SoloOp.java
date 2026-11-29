@@ -25,6 +25,7 @@ public class SoloOp extends OpMode {
 
         masterController = new MasterController(hardwareMap, follower);
         masterController.initServo();
+        masterController.setSWM(false);
         follower.setPose(PoseStorage.startPose);
         follower.update();
 

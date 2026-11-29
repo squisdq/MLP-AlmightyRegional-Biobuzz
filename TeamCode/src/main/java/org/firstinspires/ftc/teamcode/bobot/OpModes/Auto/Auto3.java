@@ -33,7 +33,7 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 @Autonomous(name = "3 TIP", group = "!0Auto")
 public class Auto3 extends LinearOpMode {
     public static boolean isTipped = true;
-    private final double intakeMS = 2000, shootMS = 1500;
+    private final double intakeMS = 2000, shootMS = 1200;
     private Follower follower;
     private AutoCommands commands;
     private MasterController masterController;
@@ -42,38 +42,38 @@ public class Auto3 extends LinearOpMode {
 
 
     private final Pose start = poseFactory.of(21, 9.1, 180);
-    private final Pose toIntakeRow = poseFactory.of(6.8194, 9.3, 180);
-    private final Pose toShootRow = poseFactory.of(40.647, 120.7029, 72.0643);
-    private final Pose toIntakeFlower1 = poseFactory.of(45.9656, 128.4112, 90);
-    private final Pose toShootFlower1 = poseFactory.of(45.9656, 120.8112, 90);
+    private final Pose toIntakeRow = poseFactory.of(5.3194, 9.4, 180);
+    private final Pose toShootRow = poseFactory.of(38.647, 123.7029, 72.0643);
+    private final Pose toIntakeFlower1 = poseFactory.of(45.9656, 130.9112, 90);
+    private final Pose toShootFlower1 = poseFactory.of(46.4656, 123.8112, 90);
     private final Pose toIntakePreload = poseFactory.of(8.0578, 73.5825, 180);
     private final Pose toIntakePreloadControl1 = poseFactory.of(10, 110, 180);
     private final Pose toIntakePreloadControl2 = poseFactory.of(56, 69, 180);
-    private final Pose toShootPreload = poseFactory.of(38.5338, 26.1679, 103.1615);
+    private final Pose toShootPreload = poseFactory.of(38.5338, 19.1679, 103.1615);
     private final Pose toShootPreloadControl1 = poseFactory.of(65, 120.1679, 103.1615);
     private final Pose toShootPreloadControl2 = poseFactory.of(5, 35, 103.1615);
-    private final Pose toIntakeFlower2 = poseFactory.of(10.4500, 49.3091, -180);
+    private final Pose toIntakeFlower2 = poseFactory.of(10.6500, 49.3091, -180);
     private final Pose toIntakeFlower2Control1 = poseFactory.of(41.4459, 49.1091, 0);
-    private final Pose toShootFlower2 = poseFactory.of(38.8415, 26.2335, 115.7161);
+    private final Pose toShootFlower2 = poseFactory.of(38.8415, 19.2335, 115.7161);
     private final Pose toPark = poseFactory.of(11.9943, 92.3477, 107.4267);
 
     public Command autoRoutine() {
         return sequential(
                 commands.shooter(true),
-                waitMs(700),
+                waitMs(500),
                 commands.shoot(shootMS),
                 commands.intake(),
                 safeAndSlow(follower, toIntakeRow(), 0.2),
                 commands.shooter(false),
                 waitMs(500),
-                commands.stopIntake(),
-                commands.armFlower(),
-                follow(follower, toShootRow()),
+                slowFollowWithT(follower, toShootRow(), 0.7, commands.armFlower(), 1),
                 commands.shooter(true),
                 commands.shoot(shootMS),
                 commands.intake(),
                 safeFollow(follower, toIntakeFlower1Cp()),
-                safeAndSlow(follower, toIntakeFlower1(), 0.5),
+                safeAndSlow(follower, toIntakeFlower1(), 1),
+                follow(follower, toShootFlower1()),
+                safeAndSlow(follower, toIntakeFlower1(), 1),
                 waitMs(intakeMS),
                 follow(follower, toShootFlower1()),
                 commands.shoot(shootMS),
@@ -94,7 +94,6 @@ public class Auto3 extends LinearOpMode {
                 follow(follower, toShootFlower2()),
                 commands.shoot(shootMS),
                 commands.shooter(false),
-                commands.armUp(),
                 follow(follower, toPark()),
                 stopOpMode()
         );
@@ -141,7 +140,7 @@ public class Auto3 extends LinearOpMode {
     }
 
     public Path toIntakeFlower1() {
-        return Paths.line(toShootFlower1, toIntakeFlower1).constant(toIntakeFlower1);
+        return Paths.line(toShootRow, toIntakeFlower1).constant(toIntakeFlower1);
     }
 
     public Path toIntakeFlower1Cp() {
