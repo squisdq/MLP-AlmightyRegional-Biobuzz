@@ -42,4 +42,4 @@ public class HoodController {
     public void debug(MultipleTelemetry telemetry){
         telemetry.addData("HC: Pos", pos);
     }
-}
+}    

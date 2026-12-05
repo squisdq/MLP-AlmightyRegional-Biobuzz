@@ -23,8 +23,9 @@ public class MasterController {
     private final BlockerController bController;
     private final PushBackController pController;
     private final TurretController tController;
+    private final HoodController hController;
     private final Follower follower;
-//    private final DebugPrinter printer;
+    //    private final DebugPrinter printer;
     private final List<LynxModule> hubs;
 
     private final ElapsedTime shootTimer = new ElapsedTime();
@@ -36,7 +37,7 @@ public class MasterController {
     private boolean shooterOn, shooting, slowMode, armUp, SWMOn = true, speedOk, killed, isFar;
     private double distance, futureDistance, loopTime, holdAngle;
 
-    public static double slowModeK = 0.5, turnK = 0.65, shootPower = 0.8, shootDelay = 300, fixF = 1340, idleF = 900, minSpeed = 12, nearRadius = 15;
+    public static double slowModeK = 0.5, turnK = 0.65, shootPower = 0.8, shootDelay = 300, fixF = 1340, fixHood = 0.4, idleF = 900, minSpeed = 12, nearRadius = 15;
 
     public MasterController(HardwareMap hMap, Follower follower){
         iController = new IntakeController(hMap);
@@ -44,6 +45,7 @@ public class MasterController {
         bController = new BlockerController(hMap);
         pController = new PushBackController(hMap);
         tController = new TurretController(hMap);
+        hController = new HoodController(hMap);
         this.follower = follower;
 //        printer = new DebugPrinter(sController);
 
@@ -276,8 +278,12 @@ public class MasterController {
         if(shooterOn){
             double fTarget = fixF;
 
-            if(sMode == sModes.lut)
-                fTarget = sController.getSLut(SWMOn ? futureDistance : distance);
+            if(sMode == sModes.lut){
+                double lutDistance = SWMOn ? futureDistance : distance;
+                fTarget = sController.getSLut(lutDistance);
+                hController.setDistance(lutDistance);
+            } else
+                hController.setPos(fixHood);
 
             sController.setTarget(fTarget);
         } else
@@ -311,6 +317,7 @@ public class MasterController {
         telemetry.addData("dx", TurretMath.dX(follower));
         telemetry.addData("dy", TurretMath.dY(follower));
         sController.debug(telemetry);
+        hController.debug(telemetry);
 //        iController.debug(telemetry);
 //        tController.debug(telemetry);
 //        printer.debug(telemetry);
