@@ -8,13 +8,13 @@ import org.firstinspires.ftc.teamcode.bobot.Utilities.Hardware.CachingServo;
 public class BlockerController {
     private final CachingServo bServo;
 
-    private final double blockPos = 0.52;
-    private final double supplyPos = 0.35;
+    private final double blockPos = 0.83;
+    private final double supplyPos = 0.9;
     private double bPos = blockPos;
 
     public BlockerController(HardwareMap hMap){
         bServo = new CachingServo(hMap, "bServo");
-        bServo.setDirection(Servo.Direction.REVERSE);
+        bServo.setDirection(Servo.Direction.FORWARD);
     }
 
     public void setBlockPos(){

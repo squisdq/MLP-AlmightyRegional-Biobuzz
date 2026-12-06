@@ -15,7 +15,7 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 @Config
 @TeleOp(group = "!1Tests", name = "TestPOP")
 public class TestOp extends OpMode {
-    public static double speed = 1800;
+    public static double speed = 1800, angle = 1;
 
     private MasterController masterController;
     private Follower follower;
@@ -76,6 +76,7 @@ public class TestOp extends OpMode {
             gamepad2.rumble(100);
 
         masterController.setFixF(speed);
+        masterController.setFixH(angle);
 
         masterController.drive(true, pad, pad.rightStick.down);
         masterController.update();

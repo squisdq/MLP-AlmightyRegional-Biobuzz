@@ -4,12 +4,13 @@ import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
+import com.pedropathing.math.Pose;
+import com.pedropathing.paths.Path;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-import org.firstinspires.ftc.teamcode.bobot.Utilities.Base.DebugPrinter;
 import org.firstinspires.ftc.teamcode.bobot.Utilities.Data.PoseStorage;
 import org.firstinspires.ftc.teamcode.bobot.Utilities.Input.MLPGamepad;
 import org.firstinspires.ftc.teamcode.bobot.Utilities.Math.TurretMath;
@@ -36,6 +37,7 @@ public class MasterController {
 
     private boolean shooterOn, shooting, slowMode, armUp, SWMOn = true, speedOk, killed, isFar;
     private double distance, futureDistance, loopTime, holdAngle;
+    private Pose endPose;
 
     public static double slowModeK = 0.5, turnK = 0.65, shootPower = 0.8, shootDelay = 300, fixF = 1340, fixHood = 0.4, idleF = 900, minSpeed = 12, nearRadius = 15;
 
@@ -145,6 +147,10 @@ public class MasterController {
         this.fixF = fixF;
     }
 
+    public void setFixH(double fixHood){
+        this.fixHood = fixHood;
+    }
+
     public boolean atTarget(){
         return sController.atTarget();
     }
@@ -180,7 +186,7 @@ public class MasterController {
         this.tMode = tMode;
 
         if(sMode != sModes.manual)
-            sMode = tMode == tModes.gCentric ? sModes.lut : sModes.fixed;
+            sMode = tMode == tModes.gCentric || tMode == tModes.pCentric ? sModes.lut : sModes.fixed;
     }
 
     public void setManual(){
@@ -254,12 +260,16 @@ public class MasterController {
                 tAngle = TurretMath.calculateGoalCentricAngle(follower);
             else
                 tAngle = TurretMath.calculateGoalCentricAngleWithoutSOTM(follower);
-        else if(tMode == tModes.fCentric)
+        else if(tMode == tModes.pCentric){
+            Path path = follower.currentPath();
+            endPose = path != null ? path.endPose() : follower.pose();
+            tAngle = TurretMath.calculateEndAngle(endPose);
+        } else if(tMode == tModes.fCentric)
             tAngle = TurretMath.calculateFieldCentricAngle(follower);
         else
-            tAngle = TurretMath.getRoboCentricAngle();
+            tAngle = TurretMath.getRobotCentricAngle();
 
-        distance = TurretMath.getDistance(follower);
+        distance = tMode == tModes.pCentric ? TurretMath.getEndDistance(endPose) : TurretMath.getDistance(follower);
         futureDistance = TurretMath.getFutureDistance(follower);
 
         if(tMode == tModes.gCentric){
@@ -269,17 +279,18 @@ public class MasterController {
                 holdAngle = tAngle;
         }
 
-        if(TurretMath.getDistance(follower) >= 55)
-            shootPower = 0.6;
-        else
-            shootPower = 1;
-        speedOk = !SWMOn || tMode != tModes.gCentric || distance < nearRadius || Math.hypot(follower.velocity().vx, follower.velocity().vy) >= minSpeed;
+//        if(distance >= 55)
+//            shootPower = 0.6;
+//        else
+//            shootPower = 1;
+
+//        speedOk = !SWMOn || tMode != tModes.gCentric || distance < nearRadius || Math.hypot(follower.velocity().vx, follower.velocity().vy) >= minSpeed;
 
         if(shooterOn){
             double fTarget = fixF;
 
             if(sMode == sModes.lut){
-                double lutDistance = SWMOn ? futureDistance : distance;
+                double lutDistance = tMode == tModes.pCentric || !SWMOn ? distance : futureDistance;
                 fTarget = sController.getSLut(lutDistance);
                 hController.setDistance(lutDistance);
             } else
@@ -292,8 +303,8 @@ public class MasterController {
         tController.setAngle(tAngle);
 
         iController.update();
-        if(shooterOn)
-            tController.update();
+//        if(shooterOn)
+        tController.update();
         sController.update();
         bController.update();
         pController.update();
@@ -324,7 +335,7 @@ public class MasterController {
     }
 
     public enum tModes{
-        gCentric, fCentric, rCentric
+        gCentric, fCentric, rCentric, pCentric
     }
 
     public enum sModes{

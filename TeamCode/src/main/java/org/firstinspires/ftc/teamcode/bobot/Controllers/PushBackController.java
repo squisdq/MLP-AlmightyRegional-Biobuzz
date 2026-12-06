@@ -8,8 +8,8 @@ import org.firstinspires.ftc.teamcode.bobot.Utilities.Hardware.CachingServo;
 public class PushBackController {
     private final CachingServo armServo;
 
-    private final double upPos = 0.99;
-    private final double flowerPos = 0.42;
+    private final double upPos = 0.62;
+    private final double flowerPos = 0.12;
     private double pos = upPos;
 
     public PushBackController(HardwareMap hMap){

@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.bobot.Controllers;
 import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.teamcode.bobot.Utilities.Hardware.CachingServo;
@@ -19,13 +20,14 @@ public class HoodController {
 
     public HoodController(HardwareMap hMap){
         hServo = new CachingServo(hMap, "hServo");
+        hServo.setDirection(Servo.Direction.REVERSE);
 
         hLut = MLPLut.builder()
-                .add(36, 0.15)
-                .add(43, 0.25)
-                .add(50, 0.35)
-                .add(60, 0.45)
-                .add(70, 0.55)
+                .add(36, 0.75)
+                .add(43, 0.75)
+                .add(50, 0.75)
+                .add(60, 0.75)
+                .add(70, 0.75)
                 .allowExtrapolation(true)
                 .build();
     }

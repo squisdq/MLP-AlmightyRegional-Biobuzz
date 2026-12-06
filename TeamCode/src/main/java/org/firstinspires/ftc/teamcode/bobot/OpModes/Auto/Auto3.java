@@ -33,7 +33,7 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 @Autonomous(name = "3 TIP", group = "!0Auto")
 public class Auto3 extends LinearOpMode {
     public static boolean isTipped = true;
-    private final double intakeMS = 2000, shootMS = 1200;
+    private final double intakeMS = 1500, shootMS = 800;
     private Follower follower;
     private AutoCommands commands;
     private MasterController masterController;
@@ -60,14 +60,11 @@ public class Auto3 extends LinearOpMode {
     public Command autoRoutine() {
         return sequential(
                 commands.shooter(true),
-                waitMs(500),
                 commands.shoot(shootMS),
                 commands.intake(),
                 safeAndSlow(follower, toIntakeRow(), 0.2),
-                commands.shooter(false),
                 waitMs(500),
                 slowFollowWithT(follower, toShootRow(), 0.7, commands.armFlower(), 1),
-                commands.shooter(true),
                 commands.shoot(shootMS),
                 commands.intake(),
                 safeFollow(follower, toIntakeFlower1Cp()),
@@ -78,22 +75,17 @@ public class Auto3 extends LinearOpMode {
                 follow(follower, toShootFlower1()),
                 commands.shoot(shootMS),
                 commands.intake(),
-                commands.shooter(false),
                 slowFollowWithT(follower, toIntakePreload(), 0.1, commands.armUp(), 1),
                 waitMs(500),
                 follow(follower, toShootPreload()),
-                commands.shooter(true),
                 commands.stopIntake(),
-                commands.shoot(shootMS+500),
+                commands.shoot(shootMS),
                 commands.armFlower(),
                 commands.intake(),
-                commands.shooter(false),
                 safeAndSlow(follower, toIntakeFlower2(), 0.5),
                 waitMs(intakeMS),
-                commands.shooter(true),
                 follow(follower, toShootFlower2()),
                 commands.shoot(shootMS),
-                commands.shooter(false),
                 follow(follower, toPark()),
                 stopOpMode()
         );
@@ -108,6 +100,7 @@ public class Auto3 extends LinearOpMode {
         masterController = new MasterController(hardwareMap, follower);
         masterController.initServo();
         masterController.setSWM(false);
+        masterController.setTMode(MasterController.tModes.pCentric);
         commands = new AutoCommands(masterController);
 
         waitForStart();

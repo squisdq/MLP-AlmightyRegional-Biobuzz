@@ -29,7 +29,7 @@ public class ShooterController {
 
     public ShooterController(HardwareMap hMap){
         sMotor1 = new CachingMotor(hMap, "sMotor1");
-        sMotor1.setDirection(DcMotorSimple.Direction.REVERSE);
+        sMotor1.setDirection(DcMotorSimple.Direction.FORWARD);
         sMotor2 = new CachingMotor(hMap, "sMotor2");
         sMotor2.setDirection(DcMotorSimple.Direction.REVERSE);
 
