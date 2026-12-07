@@ -44,7 +44,6 @@ public class EnhancedPowerController {
             return 0.0;
         }
 
-        // Once in a state, the exit point is scaled by kHysteresis, so the state holds steady near the edge
         double spinUpEdge = state == State.spinUp ? threshold * kHysteresis : threshold;
         double coastEdge  = state == State.coast  ? coastThreshold * kHysteresis : coastThreshold;
 

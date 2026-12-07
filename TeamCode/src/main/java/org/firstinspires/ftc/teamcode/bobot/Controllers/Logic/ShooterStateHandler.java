@@ -4,11 +4,11 @@ import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.bobot.Controllers.Logic.TargetingSystem.tModes;
-import org.firstinspires.ftc.teamcode.bobot.Controllers.ShootingMechanisms.BlockerController;
-import org.firstinspires.ftc.teamcode.bobot.Controllers.ShootingMechanisms.HoodController;
-import org.firstinspires.ftc.teamcode.bobot.Controllers.ShootingMechanisms.ShooterController;
-import org.firstinspires.ftc.teamcode.bobot.Controllers.ToolMechanisms.IndicatorController;
-import org.firstinspires.ftc.teamcode.bobot.Controllers.ToolMechanisms.IntakeController;
+import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Shooter.BlockerController;
+import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Shooter.HoodController;
+import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Shooter.ShooterController;
+import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Tools.IndicatorController;
+import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Tools.IntakeController;
 import org.firstinspires.ftc.teamcode.bobot.Utilities.Data.MLPConstants;
 
 public class ShooterStateHandler {

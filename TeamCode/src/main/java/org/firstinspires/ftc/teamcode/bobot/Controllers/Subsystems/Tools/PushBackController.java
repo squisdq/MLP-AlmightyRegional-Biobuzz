@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.bobot.Controllers.ToolMechanisms;
+package org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Tools;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;

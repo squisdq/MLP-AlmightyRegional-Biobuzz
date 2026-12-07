@@ -7,7 +7,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
-import org.firstinspires.ftc.teamcode.bobot.Controllers.ShootingMechanisms.TurretController;
+import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Shooter.TurretController;
 
 @Config
 @TeleOp(group = "!1Tests")

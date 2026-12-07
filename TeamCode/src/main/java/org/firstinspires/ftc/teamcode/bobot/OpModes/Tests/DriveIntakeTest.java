@@ -5,7 +5,7 @@ import com.pedropathing.follower.ManualDrive;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.Gamepad;
 
-import org.firstinspires.ftc.teamcode.bobot.Controllers.ToolMechanisms.IntakeController;
+import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Tools.IntakeController;
 import org.firstinspires.ftc.teamcode.bobot.Utilities.Data.PoseStorage;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
