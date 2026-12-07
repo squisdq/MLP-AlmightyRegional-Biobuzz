@@ -15,7 +15,7 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 @Config
 @TeleOp(group = "!1Tests", name = "TestPOP")
 public class TestOp extends OpMode {
-    public static double speed = 1800, angle = 1;
+    public static double speed = 1800, angle = 0.27;
 
     private MasterController masterController;
     private Follower follower;

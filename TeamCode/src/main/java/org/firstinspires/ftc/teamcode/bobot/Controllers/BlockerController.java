@@ -8,8 +8,8 @@ import org.firstinspires.ftc.teamcode.bobot.Utilities.Hardware.CachingServo;
 public class BlockerController {
     private final CachingServo bServo;
 
-    private final double blockPos = 0.83;
-    private final double supplyPos = 0.9;
+    private final double blockPos = 0.95;
+    private final double supplyPos = 0.83;
     private double bPos = blockPos;
 
     public BlockerController(HardwareMap hMap){

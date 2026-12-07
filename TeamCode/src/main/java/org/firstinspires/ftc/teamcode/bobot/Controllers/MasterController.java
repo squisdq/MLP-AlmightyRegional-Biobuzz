@@ -25,6 +25,7 @@ public class MasterController {
     private final PushBackController pController;
     private final TurretController tController;
     private final HoodController hController;
+    private final IndicatorController lgbtController;
     private final Follower follower;
     //    private final DebugPrinter printer;
     private final List<LynxModule> hubs;
@@ -39,7 +40,7 @@ public class MasterController {
     private double distance, futureDistance, loopTime, holdAngle;
     private Pose endPose;
 
-    public static double slowModeK = 0.5, turnK = 0.65, shootPower = 0.8, shootDelay = 300, fixF = 1340, fixHood = 0.4, idleF = 900, minSpeed = 12, nearRadius = 15;
+    public static double slowModeK = 0.5, turnK = 0.65, shootPower = 0.8, shootDelay = 300, fixF = 1340, fixHood = 0., idleF = 900, minSpeed = 12, nearRadius = 15;
 
     public MasterController(HardwareMap hMap, Follower follower){
         iController = new IntakeController(hMap);
@@ -48,6 +49,7 @@ public class MasterController {
         pController = new PushBackController(hMap);
         tController = new TurretController(hMap);
         hController = new HoodController(hMap);
+        lgbtController = new IndicatorController(hMap);
         this.follower = follower;
 //        printer = new DebugPrinter(sController);
 
@@ -57,6 +59,7 @@ public class MasterController {
 
         TurretMath.right = true;
         setTMode(tModes.gCentric);
+        lgbtController.setColor(IndicatorController.Color.AZURE);
     }
 
     public void initServo(){
@@ -254,6 +257,23 @@ public class MasterController {
             hub.clearBulkCache();
 
         double tAngle;
+
+        if(killed)
+            lgbtController.setColor(IndicatorController.Color.BLUE);
+        else{
+
+            if(shooterOn){
+                if(sController.atTarget())
+                    lgbtController.setColor(IndicatorController.Color.GREEN);
+                else{
+                    lgbtController.setColor(IndicatorController.Color.RED);
+                }
+            }
+
+            else
+                lgbtController.setColor(IndicatorController.Color.ORANGE);
+
+        }
 
         if(tMode == tModes.gCentric)
             if(SWMOn)
