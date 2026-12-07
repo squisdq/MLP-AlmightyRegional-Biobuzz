@@ -5,10 +5,9 @@ import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
-import org.firstinspires.ftc.teamcode.bobot.Controllers.TurretController;
+import org.firstinspires.ftc.teamcode.bobot.Controllers.ShootingMechanisms.TurretController;
 
 @Config
 @TeleOp(group = "!1Tests")

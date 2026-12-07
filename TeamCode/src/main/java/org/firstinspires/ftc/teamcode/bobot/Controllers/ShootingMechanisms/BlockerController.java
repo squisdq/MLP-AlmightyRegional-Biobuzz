@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.bobot.Controllers;
+package org.firstinspires.ftc.teamcode.bobot.Controllers.ShootingMechanisms;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;

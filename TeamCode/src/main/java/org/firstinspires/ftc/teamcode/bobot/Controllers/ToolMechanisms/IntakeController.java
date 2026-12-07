@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.bobot.Controllers;
+package org.firstinspires.ftc.teamcode.bobot.Controllers.ToolMechanisms;
 
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;

@@ -7,7 +7,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
-import org.firstinspires.ftc.teamcode.bobot.Controllers.IntakeController;
+import org.firstinspires.ftc.teamcode.bobot.Controllers.ToolMechanisms.IntakeController;
 
 @Config
 @TeleOp(group = "!1Tests")

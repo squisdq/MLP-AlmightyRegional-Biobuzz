@@ -6,7 +6,7 @@ import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-import org.firstinspires.ftc.teamcode.bobot.Controllers.ShooterController;
+import org.firstinspires.ftc.teamcode.bobot.Controllers.ShootingMechanisms.ShooterController;
 
 @Config
 @TeleOp(group = "!1Tests")

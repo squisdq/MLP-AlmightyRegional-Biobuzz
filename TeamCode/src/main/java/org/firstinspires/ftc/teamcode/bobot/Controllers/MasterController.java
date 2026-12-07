@@ -11,6 +11,13 @@ import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.teamcode.bobot.Controllers.ShootingMechanisms.BlockerController;
+import org.firstinspires.ftc.teamcode.bobot.Controllers.ShootingMechanisms.HoodController;
+import org.firstinspires.ftc.teamcode.bobot.Controllers.ShootingMechanisms.ShooterController;
+import org.firstinspires.ftc.teamcode.bobot.Controllers.ShootingMechanisms.TurretController;
+import org.firstinspires.ftc.teamcode.bobot.Controllers.ToolMechanisms.IndicatorController;
+import org.firstinspires.ftc.teamcode.bobot.Controllers.ToolMechanisms.IntakeController;
+import org.firstinspires.ftc.teamcode.bobot.Controllers.ToolMechanisms.PushBackController;
 import org.firstinspires.ftc.teamcode.bobot.Utilities.Data.PoseStorage;
 import org.firstinspires.ftc.teamcode.bobot.Utilities.Input.MLPGamepad;
 import org.firstinspires.ftc.teamcode.bobot.Utilities.Math.TurretMath;
