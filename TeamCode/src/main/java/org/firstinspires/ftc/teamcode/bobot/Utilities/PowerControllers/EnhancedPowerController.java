@@ -7,7 +7,7 @@ public class EnhancedPowerController {
 
     private final PSVController psv = new PSVController(0, 0, 0);
     private final LowPassFilter filter = new LowPassFilter(1);
-    private double threshold, coastThreshold, kHysteresis;
+    private double kS, kV, threshold, coastThreshold, kHysteresis;
     private boolean coastEnabled = true;
     private State state = State.spinUp;
 
@@ -19,6 +19,8 @@ public class EnhancedPowerController {
     public void set(double kP, double kS, double kV, double threshold,
                     double coastThreshold, double kHyst, double alpha) {
         psv.setPSV(kP, kS, kV);
+        this.kS = kS;
+        this.kV = kV;
         filter.setAlpha(alpha);
         this.threshold = threshold;
         this.coastThreshold = coastThreshold;
@@ -37,7 +39,7 @@ public class EnhancedPowerController {
         double velocity = filter.calculate(current);
         double error = target - velocity;
 
-        if (target == 0) {
+        if (target <= 0) {
             state = State.coast;
             return 0.0;
         }
@@ -56,7 +58,30 @@ public class EnhancedPowerController {
         switch (state) {
             case spinUp: return 1.0;
             case coast:  return 0.0;
-            default:     return Math.max(-1.0, Math.min(1.0, psv.calculate(velocity, target, voltage)));
+            default:     return clip(psv.calculate(velocity, target, voltage));
         }
+    }
+
+    public double calculateIdle(double current, double target, double voltage) {
+        double velocity = filter.calculate(current);
+
+        if (target <= 0) {
+            state = State.coast;
+            return 0.0;
+        }
+
+        double coastEdge = state == State.coast ? coastThreshold * kHysteresis : coastThreshold;
+
+        if (velocity - target > coastEdge) {
+            state = State.coast;
+            return 0.0;
+        }
+
+        state = State.hold;
+        return clip((kS + kV * target) * 12.0 / voltage);
+    }
+
+    private static double clip(double power) {
+        return Math.max(0.0, Math.min(1.0, power));
     }
 }

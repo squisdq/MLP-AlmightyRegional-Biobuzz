@@ -8,8 +8,9 @@ import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-import org.firstinspires.ftc.teamcode.bobot.Controllers.Logic.ShooterStateMachine;
-import org.firstinspires.ftc.teamcode.bobot.Controllers.Logic.TurretAimer;
+import org.firstinspires.ftc.teamcode.bobot.Controllers.Logic.ShooterStateHandler;
+import org.firstinspires.ftc.teamcode.bobot.Controllers.Logic.TargetingSystem;
+import org.firstinspires.ftc.teamcode.bobot.Controllers.Logic.TargetingSystem.tModes;
 import org.firstinspires.ftc.teamcode.bobot.Controllers.ShootingMechanisms.BlockerController;
 import org.firstinspires.ftc.teamcode.bobot.Controllers.ShootingMechanisms.HoodController;
 import org.firstinspires.ftc.teamcode.bobot.Controllers.ShootingMechanisms.ShooterController;
@@ -36,8 +37,8 @@ public class MasterController {
     private final Follower follower;
     private final List<LynxModule> hubs;
 
-    private final TurretAimer aimer;
-    private final ShooterStateMachine shot;
+    private final TargetingSystem tSystem;
+    private final ShooterStateHandler stateHandler;
 
     private final ElapsedTime loopTimer = new ElapsedTime();
 
@@ -58,8 +59,8 @@ public class MasterController {
         for(LynxModule hub : hubs)
             hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
 
-        aimer = new TurretAimer(follower);
-        shot = new ShooterStateMachine(sController, hController, iController, bController);
+        tSystem = new TargetingSystem(follower);
+        stateHandler = new ShooterStateHandler(sController, hController, iController, bController);
 
         setTMode(tModes.gCentric);
         lgbtController.setColor(IndicatorController.Color.AZURE);
@@ -90,7 +91,7 @@ public class MasterController {
 
     public void stopIntake(){
         iController.intake(0);
-        shot.afterShoot();
+        stateHandler.afterShoot();
     }
 
     public void toggleArm(){
@@ -112,31 +113,31 @@ public class MasterController {
 
 
     public void shoot(){
-        shot.shoot();
+        stateHandler.shoot();
     }
 
     public void afterShoot(){
-        shot.afterShoot();
+        stateHandler.afterShoot();
     }
 
     public void setShooter(boolean isOn){
-        shot.setShooter(isOn);
+        stateHandler.setShooter(isOn);
     }
 
     public void toggleShooter(){
-        shot.toggleShooter();
+        stateHandler.toggleShooter();
     }
 
     public void killShooter(){
-        shot.kill();
+        stateHandler.kill();
     }
 
     public boolean getSOn(){
-        return shot.isOn();
+        return stateHandler.isOn();
     }
 
     public boolean atTarget(){
-        return shot.atTarget();
+        return stateHandler.atTarget();
     }
 
     public void setSPower(double sPower){
@@ -152,37 +153,37 @@ public class MasterController {
     }
 
     public void setManual(){
-        shot.setManual();
+        stateHandler.setManual();
     }
 
     public void toggleManual(){
-        shot.toggleManual(aimer.getMode());
+        stateHandler.toggleManual(tSystem.getMode());
     }
 
     public void setTMode(tModes tMode){
-        aimer.setMode(tMode);
-        shot.onAimModeChanged(tMode);
+        tSystem.setMode(tMode);
+        stateHandler.onAimModeChanged(tMode);
     }
 
     public void sweepTMode(){
-        aimer.sweepMode();
-        shot.onAimModeChanged(aimer.getMode());
+        tSystem.sweepMode();
+        stateHandler.onAimModeChanged(tSystem.getMode());
     }
 
     public void toggleSWM(){
-        aimer.toggleSWM();
+        tSystem.toggleSWM();
     }
 
     public void setSWM(boolean on){
-        aimer.setSWM(on);
+        tSystem.setSWM(on);
     }
 
     public void sweepGoal(){
-        aimer.sweepGoal();
+        tSystem.sweepGoal();
     }
 
     public void sweepAim(){
-        aimer.sweepAim();
+        tSystem.sweepAim();
     }
 
     public void resetPositionRight(){
@@ -227,11 +228,11 @@ public class MasterController {
         for(LynxModule hub : hubs)
             hub.clearBulkCache();
 
-        lgbtController.setColor(shot.indicatorColor());
+        lgbtController.setColor(stateHandler.indicatorColor());
 
-        aimer.update();
-        shot.updateTargets(aimer);
-        tController.setAngle(aimer.getAngle());
+        tSystem.update();
+        stateHandler.updateTargets(tSystem);
+        tController.setAngle(tSystem.getAngle());
 
         iController.update();
         tController.update();
@@ -247,7 +248,7 @@ public class MasterController {
         telemetry.addData("heading", follower.pose().heading());
         telemetry.addData("loopTime", loopTime);
         telemetry.addData("loopHz", 1000 / loopTime);
-        telemetry.addData("distance", aimer.getDistance());
+        telemetry.addData("distance", tSystem.getDistance());
         telemetry.addData("dx", TurretMath.dX(follower));
         telemetry.addData("dy", TurretMath.dY(follower));
         sController.debug(telemetry);
@@ -255,11 +256,4 @@ public class MasterController {
 //        shot.debug(telemetry);
     }
 
-    public enum tModes{
-        gCentric, fCentric, rCentric, pCentric
-    }
-
-    public enum sModes{
-        lut, fixed, manual
-    }
 }

@@ -8,6 +8,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.bobot.Controllers.MasterController;
+import org.firstinspires.ftc.teamcode.bobot.Controllers.Logic.TargetingSystem;
 import org.firstinspires.ftc.teamcode.bobot.Utilities.Data.PoseStorage;
 import org.firstinspires.ftc.teamcode.bobot.Utilities.Input.MLPGamepad;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
@@ -64,7 +65,7 @@ public class TestOp extends OpMode {
         if(pad.y.rising)
             masterController.toggleArm();
         if(pad.a.rising)
-            masterController.setTMode(MasterController.tModes.rCentric);
+            masterController.setTMode(TargetingSystem.tModes.rCentric);
         if(pad.leftStick.rising)
             masterController.toggleManual();
         if(pad.dpadUp.rising)

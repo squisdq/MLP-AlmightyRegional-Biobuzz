@@ -4,11 +4,12 @@ import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 
-import org.firstinspires.ftc.teamcode.bobot.Controllers.MasterController.tModes;
 import org.firstinspires.ftc.teamcode.bobot.Utilities.Data.MLPConstants;
 import org.firstinspires.ftc.teamcode.bobot.Utilities.Math.TurretMath;
 
-public class TurretAimer {
+public class TargetingSystem {
+    public enum tModes { gCentric, fCentric, rCentric, pCentric }
+
     private final Follower follower;
 
     private tModes mode = tModes.gCentric;
@@ -18,7 +19,7 @@ public class TurretAimer {
     private boolean hasHold, futureValid;
     private Pose endPose;
 
-    public TurretAimer(Follower follower) {
+    public TargetingSystem(Follower follower) {
         this.follower = follower;
         TurretMath.right = true;
     }

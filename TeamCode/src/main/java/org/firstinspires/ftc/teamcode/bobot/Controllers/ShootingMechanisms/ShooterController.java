@@ -82,17 +82,13 @@ public class ShooterController {
         current = -sEncoder2.getVelocity();
 
         double voltage = battery.getVoltage();
-        double power;
 
-        if(target == 0)
-            power = 0;
-        else if(idle)
-            power = current > target + coastThreshold ? 0 : (kS + kV * target) * 12.0 / voltage;
-        else{
-            controller.set(kP, kS, kV, threshold, coastThreshold, kHysteresis, alpha);
-            controller.setCoastEnabled(coastEnabled);
-            power = controller.calculate(current, target, voltage);
-        }
+        controller.set(kP, kS, kV, threshold, coastThreshold, kHysteresis, alpha);
+        controller.setCoastEnabled(coastEnabled);
+
+        double power = idle
+                ? controller.calculateIdle(current, target, voltage)
+                : controller.calculate(current, target, voltage);
 
         sMotor1.set(power);
         sMotor2.set(power);

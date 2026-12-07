@@ -3,8 +3,7 @@ package org.firstinspires.ftc.teamcode.bobot.Controllers.Logic;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-import org.firstinspires.ftc.teamcode.bobot.Controllers.MasterController.sModes;
-import org.firstinspires.ftc.teamcode.bobot.Controllers.MasterController.tModes;
+import org.firstinspires.ftc.teamcode.bobot.Controllers.Logic.TargetingSystem.tModes;
 import org.firstinspires.ftc.teamcode.bobot.Controllers.ShootingMechanisms.BlockerController;
 import org.firstinspires.ftc.teamcode.bobot.Controllers.ShootingMechanisms.HoodController;
 import org.firstinspires.ftc.teamcode.bobot.Controllers.ShootingMechanisms.ShooterController;
@@ -12,9 +11,10 @@ import org.firstinspires.ftc.teamcode.bobot.Controllers.ToolMechanisms.Indicator
 import org.firstinspires.ftc.teamcode.bobot.Controllers.ToolMechanisms.IntakeController;
 import org.firstinspires.ftc.teamcode.bobot.Utilities.Data.MLPConstants;
 
-public class ShooterStateMachine {
+public class ShooterStateHandler {
     public enum PowerState { OFF, ON, KILLED }
     public enum FeedState { IDLE, OPENING, FEEDING }
+    public enum sModes { lut, fixed, manual }
 
     private final ShooterController shooter;
     private final HoodController hood;
@@ -26,7 +26,7 @@ public class ShooterStateMachine {
     private FeedState feed = FeedState.IDLE;
     private sModes sMode = sModes.fixed;
 
-    public ShooterStateMachine(ShooterController shooter, HoodController hood,
+    public ShooterStateHandler(ShooterController shooter, HoodController hood,
                                IntakeController intake, BlockerController blocker) {
         this.shooter = shooter;
         this.hood = hood;
@@ -122,7 +122,7 @@ public class ShooterStateMachine {
         return sMode;
     }
 
-    public void updateTargets(TurretAimer aimer) {
+    public void updateTargets(TargetingSystem aimer) {
         if (!isOn()) {
             shooter.setIdle(isKilled() ? 0 : MLPConstants.idleF);
             return;

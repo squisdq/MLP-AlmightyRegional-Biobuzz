@@ -25,6 +25,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.bobot.Controllers.MasterController;
+import org.firstinspires.ftc.teamcode.bobot.Controllers.Logic.TargetingSystem;
 import org.firstinspires.ftc.teamcode.bobot.Utilities.AutoRoutines.AutoCommands;
 import org.firstinspires.ftc.teamcode.bobot.Utilities.Data.PoseStorage;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
@@ -100,7 +101,7 @@ public class Auto3 extends LinearOpMode {
         masterController = new MasterController(hardwareMap, follower);
         masterController.initServo();
         masterController.setSWM(false);
-        masterController.setTMode(MasterController.tModes.pCentric);
+        masterController.setTMode(TargetingSystem.tModes.pCentric);
         commands = new AutoCommands(masterController);
 
         waitForStart();
