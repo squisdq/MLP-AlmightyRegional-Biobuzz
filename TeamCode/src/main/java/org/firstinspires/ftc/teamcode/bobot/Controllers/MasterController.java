@@ -15,6 +15,7 @@ import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Shooter.Block
 import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Shooter.HoodController;
 import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Shooter.ShooterController;
 import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Shooter.TurretController;
+import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Tools.DropDownController;
 import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Tools.IndicatorController;
 import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Tools.IntakeController;
 import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Tools.PushBackController;
@@ -31,6 +32,7 @@ public class MasterController {
     private final ShooterController sController;
     private final BlockerController bController;
     private final PushBackController pController;
+    private final DropDownController dController;
     private final TurretController tController;
     private final HoodController hController;
     private final IndicatorController lgbtController;
@@ -42,7 +44,7 @@ public class MasterController {
 
     private final ElapsedTime loopTimer = new ElapsedTime();
 
-    private boolean slowMode, armUp;
+    private boolean slowMode, armUp = true;
     private double loopTime;
 
     public MasterController(HardwareMap hMap, Follower follower){
@@ -50,6 +52,7 @@ public class MasterController {
         sController = new ShooterController(hMap);
         bController = new BlockerController(hMap);
         pController = new PushBackController(hMap);
+        dController = new DropDownController(hMap);
         tController = new TurretController(hMap);
         hController = new HoodController(hMap);
         lgbtController = new IndicatorController(hMap);
@@ -68,6 +71,7 @@ public class MasterController {
 
     public void initServo(){
         pController.update();
+        dController.update();
         bController.update();
     }
 
@@ -82,11 +86,13 @@ public class MasterController {
     }
 
     public void intake(){
-        iController.intake(1);
+        if(!stateHandler.isShooting())
+            iController.intake(1);
     }
 
     public void outtake(){
-        iController.intake(-0.4);
+        if(!stateHandler.isShooting())
+            iController.intake(-0.4);
     }
 
     public void stopIntake(){
@@ -228,6 +234,11 @@ public class MasterController {
         for(LynxModule hub : hubs)
             hub.clearBulkCache();
 
+        if(iController.getPower() != 0 || stateHandler.isShooting())
+            dController.setDownPos();
+        else
+            dController.setUpPos();
+
         lgbtController.setColor(stateHandler.indicatorColor());
 
         tSystem.update();
@@ -239,6 +250,7 @@ public class MasterController {
         sController.update();
         bController.update();
         pController.update();
+        dController.update();
     }
 
     public void debug(MultipleTelemetry telemetry){

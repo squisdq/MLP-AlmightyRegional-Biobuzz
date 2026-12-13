@@ -23,6 +23,10 @@ public class IntakeController {
         this.iPower = power;
     }
 
+    public double getPower(){
+        return iPower;
+    }
+
     public void update(){
         iMotor1.set(iPower);
         iMotor2.set(iPower);
