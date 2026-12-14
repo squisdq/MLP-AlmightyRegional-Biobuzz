@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DataLog</title>
+<style>
+:root{--bg:#14171c;--panel:#1c2027;--line:#2c323c;--text:#d7dce2;--muted:#8a93a0}
+@media (prefers-color-scheme: light){:root{--bg:#f4f5f7;--panel:#fff;--line:#d9dde3;--text:#1d2229;--muted:#6a7380}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:var(--bg);color:var(--text);font:14px system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
+select,button,input[type=text]{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:5px 8px;font:inherit}
+button{cursor:pointer}
+main{flex:1;display:flex;min-height:0}
+aside{width:230px;display:flex;flex-direction:column;background:var(--panel);border-right:1px solid var(--line)}
+aside input{margin:8px}
+#list{flex:1;overflow:auto;padding:0 8px 8px}
+#list label{display:flex;align-items:center;gap:6px;padding:3px 0;cursor:pointer;word-break:break-all}
+#list i{width:10px;height:10px;border-radius:50%;flex:none}
+#wrap{flex:1;display:flex;flex-direction:column;min-width:0}
+#plot{flex:1;width:100%;min-height:0;cursor:crosshair}
+#info{padding:6px 12px;background:var(--panel);border-top:1px solid var(--line);color:var(--muted);min-height:30px;font-variant-numeric:tabular-nums}
+@media (max-width:700px){aside{width:140px}}
+</style>
+</head>
+<body>
+<header>
+  <select id="files"><option value="">Файлы на роботе</option></select>
+  <button id="open">Открыть CSV</button>
+  <input id="picker" type="file" accept=".csv" hidden>
+  <label><input id="norm" type="checkbox"> нормировать</label>
+  <span id="title" style="color:var(--muted)">Перетащите CSV в окно</span>
+</header>
+<main>
+  <aside>
+    <input id="filter" type="text" placeholder="Фильтр каналов">
+    <div id="list"></div>
+  </aside>
+  <div id="wrap">
+    <canvas id="plot"></canvas>
+    <div id="info">Колесо: зум по времени · тяни: сдвиг · двойной клик: сброс</div>
+  </div>
+</main>
+<script>
+// pure:start
+function parse(text) {
+  const lines = text.split(/\r?\n/).filter(l => l.length);
+  const names = lines[0].split(',');
+  const cols = names.map(() => new Float64Array(lines.length - 1));
+  for (let r = 1; r < lines.length; r++) {
+    const cells = lines[r].split(',');
+    for (let c = 0; c < names.length; c++) {
+      const cell = cells[c];
+      cols[c][r - 1] = cell === undefined || cell === '' ? NaN : +cell;
+    }
+  }
+  return {names, cols, t: cols[0]};
+}
+
+function lowerBound(arr, x) {
+  let lo = 0, hi = arr.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (arr[mid] < x) lo = mid + 1; else hi = mid;
+  }
+  return lo;
+}
+
+function range(col, i0, i1) {
+  let lo = Infinity, hi = -Infinity;
+  for (let i = i0; i <= i1; i++) {
+    const v = col[i];
+    if (v < lo) lo = v;
+    if (v > hi) hi = v;
+  }
+  if (lo === Infinity) return [0, 1];
+  if (lo === hi) return [lo - 1, hi + 1];
+  return [lo, hi];
+}
+
+function ticks(a, b, n) {
+  const raw = (b - a) / n, pow = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 5, 10].map(k => k * pow).find(s => s >= raw);
+  const out = [];
+  for (let v = Math.ceil(a / step) * step; v <= b + step * 1e-9; v += step) out.push(+v.toFixed(10));
+  return out;
+}
+// pure:end
+
+const $ = id => document.getElementById(id);
+const palette = ['#4fc3f7', '#ff8a65', '#aed581', '#ba68c8', '#ffd54f', '#4db6ac', '#f06292', '#90a4ae', '#a1887f', '#dce775'];
+let log = null, active = new Set(), view = null, hover = null;
+
+function load(text, title) {
+  log = parse(text);
+  active = new Set([1, 2].filter(i => i < log.names.length));
+  view = {x0: log.t[0], x1: log.t[log.t.length - 1] || 1};
+  $('title').textContent = title + ' · ' + log.t.length + ' строк';
+  buildList();
+  draw();
+}
+
+function buildList() {
+  const box = $('list'), q = $('filter').value.toLowerCase();
+  box.innerHTML = '';
+  log.names.forEach((name, i) => {
+    if (i === 0 || !name.toLowerCase().includes(q)) return;
+    const label = document.createElement('label');
+    const check = document.createElement('input');
+    check.type = 'checkbox';
+    check.checked = active.has(i);
+    check.onchange = () => { check.checked ? active.add(i) : active.delete(i); draw(); };
+    const dot = document.createElement('i');
+    dot.style.background = palette[i % palette.length];
+    label.append(check, dot, name);
+    box.append(label);
+  });
+}
+
+function draw() {
+  const c = $('plot'), dpr = window.devicePixelRatio || 1;
+  const w = c.clientWidth, h = c.clientHeight;
+  if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) {
+    c.width = Math.round(w * dpr);
+    c.height = Math.round(h * dpr);
+  }
+  const g = c.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, w, h);
+  const css = getComputedStyle(document.documentElement);
+  const line = css.getPropertyValue('--line'), muted = css.getPropertyValue('--muted');
+  g.font = '12px system-ui, sans-serif';
+  if (!log) return;
+
+  const m = {l: 58, r: 12, t: 10, b: 26}, pw = w - m.l - m.r, ph = h - m.t - m.b;
+  const t = log.t, n = t.length;
+  const i0 = Math.max(0, lowerBound(t, view.x0) - 1), i1 = Math.min(n - 1, lowerBound(t, view.x1));
+  const list = [...active];
+  const norm = $('norm').checked;
+  const ranges = list.map(i => range(log.cols[i], i0, i1));
+  let lo = Infinity, hi = -Infinity;
+  if (norm) { lo = 0; hi = 1; }
+  else {
+    ranges.forEach(r => { lo = Math.min(lo, r[0]); hi = Math.max(hi, r[1]); });
+    if (lo === Infinity) { lo = 0; hi = 1; }
+    const pad = (hi - lo) * 0.05 || 1;
+    lo -= pad; hi += pad;
+  }
+  const X = v => m.l + (v - view.x0) / (view.x1 - view.x0) * pw;
+  const Y = (v, k) => {
+    if (norm) { const r = ranges[k]; v = (v - r[0]) / (r[1] - r[0]); }
+    return m.t + ph - (v - lo) / (hi - lo) * ph;
+  };
+
+  g.strokeStyle = line; g.fillStyle = muted; g.lineWidth = 1;
+  g.textAlign = 'right';
+  ticks(lo, hi, 5).forEach(v => {
+    const y = m.t + ph - (v - lo) / (hi - lo) * ph;
+    g.beginPath(); g.moveTo(m.l, y); g.lineTo(m.l + pw, y); g.stroke();
+    g.fillText(+v.toPrecision(5), m.l - 6, y + 4);
+  });
+  g.textAlign = 'center';
+  ticks(view.x0, view.x1, 7).forEach(v => {
+    const x = X(v);
+    g.beginPath(); g.moveTo(x, m.t); g.lineTo(x, m.t + ph); g.stroke();
+    g.fillText(+v.toPrecision(6) + ' s', x, h - 8);
+  });
+
+  g.save();
+  g.beginPath(); g.rect(m.l, m.t, pw, ph); g.clip();
+  list.forEach((ci, k) => {
+    const col = log.cols[ci];
+    g.strokeStyle = palette[ci % palette.length];
+    g.lineWidth = 1.4;
+    g.beginPath();
+    const count = i1 - i0 + 1;
+    if (count <= pw * 2) {
+      let pen = false;
+      for (let i = i0; i <= i1; i++) {
+        const v = col[i];
+        if (isNaN(v)) { pen = false; continue; }
+        pen ? g.lineTo(X(t[i]), Y(v, k)) : g.moveTo(X(t[i]), Y(v, k));
+        pen = true;
+      }
+    } else {
+      const per = count / pw;
+      let pen = false;
+      for (let px = 0; px < pw; px++) {
+        const a = i0 + Math.floor(px * per), b = Math.min(i1, i0 + Math.floor((px + 1) * per));
+        let mn = Infinity, mx = -Infinity;
+        for (let i = a; i <= b; i++) {
+          const v = col[i];
+          if (v < mn) mn = v;
+          if (v > mx) mx = v;
+        }
+        if (mn === Infinity) { pen = false; continue; }
+        const x = m.l + px;
+        pen ? g.lineTo(x, Y(mn, k)) : g.moveTo(x, Y(mn, k));
+        g.lineTo(x, Y(mx, k));
+        pen = true;
+      }
+    }
+    g.stroke();
+  });
+  g.restore();
+
+  if (hover !== null && hover >= m.l && hover <= m.l + pw) {
+    const tv = view.x0 + (hover - m.l) / pw * (view.x1 - view.x0);
+    let idx = Math.min(n - 1, lowerBound(t, tv));
+    if (idx > 0 && tv - t[idx - 1] < t[idx] - tv) idx--;
+    const x = X(t[idx]);
+    g.strokeStyle = muted; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(x, m.t); g.lineTo(x, m.t + ph); g.stroke();
+    $('info').innerHTML = 't = ' + t[idx].toFixed(3) + ' s' + list.map(ci =>
+      ' · <span style="color:' + palette[ci % palette.length] + '">' + log.names[ci] + ' ' +
+      (isNaN(log.cols[ci][idx]) ? '—' : +log.cols[ci][idx].toPrecision(6)) + '</span>').join('');
+  }
+}
+
+const plot = $('plot');
+let drag = null;
+plot.addEventListener('mousedown', e => { drag = {x: e.offsetX, x0: view && view.x0, x1: view && view.x1}; });
+window.addEventListener('mouseup', () => { drag = null; });
+plot.addEventListener('mousemove', e => {
+  hover = e.offsetX;
+  if (drag && view) {
+    const span = drag.x1 - drag.x0, dt = (e.offsetX - drag.x) / (plot.clientWidth - 70) * span;
+    view = {x0: drag.x0 - dt, x1: drag.x1 - dt};
+  }
+  draw();
+});
+plot.addEventListener('mouseleave', () => { hover = null; draw(); });
+plot.addEventListener('wheel', e => {
+  if (!log) return;
+  e.preventDefault();
+  const pw = plot.clientWidth - 70, f = (e.offsetX - 58) / pw;
+  const span = view.x1 - view.x0, focus = view.x0 + f * span;
+  const next = span * Math.pow(1.0015, e.deltaY);
+  view = {x0: focus - f * next, x1: focus + (1 - f) * next};
+  draw();
+}, {passive: false});
+plot.addEventListener('dblclick', () => {
+  if (!log) return;
+  view = {x0: log.t[0], x1: log.t[log.t.length - 1]};
+  draw();
+});
+
+$('norm').onchange = draw;
+$('filter').oninput = () => { if (log) buildList(); };
+$('open').onclick = () => $('picker').click();
+$('picker').onchange = e => readFile(e.target.files[0]);
+window.addEventListener('resize', draw);
+window.addEventListener('dragover', e => e.preventDefault());
+window.addEventListener('drop', e => { e.preventDefault(); readFile(e.dataTransfer.files[0]); });
+
+function readFile(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => load(reader.result, file.name);
+  reader.readAsText(file);
+}
+
+$('files').onchange = e => {
+  if (!e.target.value) return;
+  fetch('/datalog/file?name=' + encodeURIComponent(e.target.value))
+    .then(r => r.text()).then(text => load(text, e.target.value));
+};
+
+fetch('/datalog/list').then(r => r.json()).then(names => {
+  names.forEach(n => {
+    const option = document.createElement('option');
+    option.value = option.textContent = n;
+    $('files').append(option);
+  });
+}).catch(() => { $('files').style.display = 'none'; });
+
+draw();
+</script>
+</body>
+</html>

@@ -15,6 +15,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.teamcode.bobot.Utilities.Petrichor.AsyncLocalizer;
 
 public class Constants {
 
@@ -74,7 +75,7 @@ public class Constants {
 
     public static Follower create(HardwareMap h) {
         return new Follower(
-                new PinpointLocalizer(h, localizerConfig),
+                new AsyncLocalizer(new PinpointLocalizer(h, localizerConfig)),
                 new Mecanum(h, drivetrainConfig),
                 new Foresight(foresightConfig)
         );
