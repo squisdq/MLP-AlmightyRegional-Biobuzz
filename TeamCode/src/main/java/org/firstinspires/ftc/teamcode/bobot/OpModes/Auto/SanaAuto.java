@@ -18,16 +18,16 @@ import static org.firstinspires.ftc.teamcode.bobot.Utilities.AutoRoutines.Follow
 
 import com.pedropathing.paths.interpolator.Interpolator;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.bobot.Controllers.MasterController;
+import org.firstinspires.ftc.teamcode.bobot.Utilities.Base.LinearOpModeWrapper;
 import org.firstinspires.ftc.teamcode.bobot.Utilities.Data.PoseStorage;
 import org.firstinspires.ftc.teamcode.bobot.Utilities.AutoRoutines.AutoCommands;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 @Autonomous(name = "SANA", group = "!0Auto")
-public class SanaAuto extends LinearOpMode {
+public class SanaAuto extends LinearOpModeWrapper {
 
     private final double intakeMS = 1800, shootMS = 1000;
     private Follower follower;
@@ -61,6 +61,7 @@ public class SanaAuto extends LinearOpMode {
     @Override
     public void runOpMode() {
         Scheduler.reset();
+        setup();
         follower = Constants.create(hardwareMap);
         follower.setPose(start);
         follower.update();
@@ -71,10 +72,10 @@ public class SanaAuto extends LinearOpMode {
         waitForStart();
         schedule(autoRoutine());
 
-        while (opModeIsActive()) {
+        while (active()) {
             follower.update();
-            masterController.update();
             Scheduler.execute();
+            masterController.update();
 
             telemetry.addData("x", follower.pose().x());
             telemetry.addData("y", follower.pose().y());
@@ -84,7 +85,6 @@ public class SanaAuto extends LinearOpMode {
                 telemetry.addData("Current path distance remaining", follower.distanceToEndpoint());
                 telemetry.addData("Path number", follower.pathIndex());
             }
-            telemetry.update();
         }
         PoseStorage.startPose = follower.pose();
     }

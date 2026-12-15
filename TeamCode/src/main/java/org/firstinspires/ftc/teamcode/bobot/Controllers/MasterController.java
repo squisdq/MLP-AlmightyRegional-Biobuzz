@@ -1,13 +1,18 @@
 package org.firstinspires.ftc.teamcode.bobot.Controllers;
 
-import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
+import static com.pedropathing.ivy.commands.Commands.infinite;
+import static com.pedropathing.ivy.commands.Commands.instant;
+import static com.pedropathing.ivy.commands.Commands.onInterrupt;
+import static com.pedropathing.ivy.commands.Commands.waitUntil;
+import static com.pedropathing.ivy.groups.Groups.race;
+import static com.pedropathing.ivy.groups.Groups.sequential;
+
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
-import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
-import com.qualcomm.hardware.lynx.LynxModule;
+import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.bobot.Controllers.Logic.ShooterStateHandler;
 import org.firstinspires.ftc.teamcode.bobot.Controllers.Logic.TargetingSystem;
 import org.firstinspires.ftc.teamcode.bobot.Controllers.Logic.TargetingSystem.tModes;
@@ -15,6 +20,7 @@ import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Shooter.Block
 import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Shooter.HoodController;
 import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Shooter.ShooterController;
 import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Shooter.TurretController;
+import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Subsystem;
 import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Tools.DropDownController;
 import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Tools.IndicatorController;
 import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Tools.IntakeController;
@@ -22,30 +28,26 @@ import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Tools.PushBac
 import org.firstinspires.ftc.teamcode.bobot.Utilities.Data.MLPConstants;
 import org.firstinspires.ftc.teamcode.bobot.Utilities.Data.PoseStorage;
 import org.firstinspires.ftc.teamcode.bobot.Utilities.Input.MLPGamepad;
-import org.firstinspires.ftc.teamcode.bobot.Utilities.Math.TurretMath;
 
+import java.util.Arrays;
 import java.util.List;
 
-
 public class MasterController {
-    private final IntakeController iController;
-    private final ShooterController sController;
-    private final BlockerController bController;
-    private final PushBackController pController;
-    private final DropDownController dController;
-    private final TurretController tController;
-    private final HoodController hController;
-    private final IndicatorController lgbtController;
+    public final IntakeController iController;
+    public final ShooterController sController;
+    public final BlockerController bController;
+    public final PushBackController pController;
+    public final DropDownController dController;
+    public final TurretController tController;
+    public final HoodController hController;
+    public final IndicatorController lgbtController;
+    public final TargetingSystem tSystem;
+    public final ShooterStateHandler stateHandler;
+
     private final Follower follower;
-    private final List<LynxModule> hubs;
+    private final List<Subsystem> subsystems;
 
-    private final TargetingSystem tSystem;
-    private final ShooterStateHandler stateHandler;
-
-    private final ElapsedTime loopTimer = new ElapsedTime();
-
-    private boolean slowMode, armUp = true;
-    private double loopTime;
+    private boolean slowMode, armUp = true, shooting;
 
     public MasterController(HardwareMap hMap, Follower follower){
         iController = new IntakeController(hMap);
@@ -58,12 +60,10 @@ public class MasterController {
         lgbtController = new IndicatorController(hMap);
         this.follower = follower;
 
-        hubs = hMap.getAll(LynxModule.class);
-        for(LynxModule hub : hubs)
-            hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
+        subsystems = Arrays.asList(iController, sController, bController, pController, dController, tController, hController, lgbtController);
 
         tSystem = new TargetingSystem(follower);
-        stateHandler = new ShooterStateHandler(sController, hController, iController, bController);
+        stateHandler = new ShooterStateHandler(sController, hController);
 
         setTMode(tModes.gCentric);
         lgbtController.setColor(IndicatorController.Color.AZURE);
@@ -73,31 +73,46 @@ public class MasterController {
         pController.update();
         dController.update();
         bController.update();
-    }
-
-    public void initTurret(){
-        tController.update();
-    }
-
-    public void resetPP(HardwareMap hMap){
-        GoBildaPinpointDriver odo = hMap.get(GoBildaPinpointDriver.class, "odo");
-        odo.resetPosAndIMU();
-        odo.resetDeviceConfigurationForOpMode();
+        lgbtController.update();
     }
 
     public void intake(){
-        if(!stateHandler.isShooting())
+        if(!shooting)
             iController.intake(1);
     }
 
     public void outtake(){
-        if(!stateHandler.isShooting())
+        if(!shooting)
             iController.intake(-0.4);
     }
 
     public void stopIntake(){
         iController.intake(0);
-        stateHandler.afterShoot();
+    }
+
+    public boolean isShooting(){
+        return shooting;
+    }
+
+    public Command shoot(){
+        return race(
+                sequential(
+                        waitUntil(stateHandler::isOn),
+                        instant(() -> {
+                            shooting = true;
+                            iController.intake(0);
+                        }),
+                        bController.open(),
+                        infinite(() -> iController.intake(MLPConstants.shootPower))
+                ),
+                onInterrupt(this::afterShoot)
+        ).requiring(iController, bController);
+    }
+
+    public void afterShoot(){
+        shooting = false;
+        iController.intake(0);
+        bController.setBlockPos();
     }
 
     public void toggleArm(){
@@ -110,20 +125,13 @@ public class MasterController {
     }
 
     public void setArmUp(){
+        armUp = true;
         pController.setUpPos();
     }
 
     public void setArmFlower(){
+        armUp = false;
         pController.setFlowerPos();
-    }
-
-
-    public void shoot(){
-        stateHandler.shoot();
-    }
-
-    public void afterShoot(){
-        stateHandler.afterShoot();
     }
 
     public void setShooter(boolean isOn){
@@ -228,13 +236,7 @@ public class MasterController {
     }
 
     public void update(){
-        loopTime = loopTimer.milliseconds();
-        loopTimer.reset();
-
-        for(LynxModule hub : hubs)
-            hub.clearBulkCache();
-
-        if(iController.getPower() != 0 || stateHandler.isShooting())
+        if(iController.getPower() != 0 || shooting)
             dController.setDownPos();
         else
             dController.setUpPos();
@@ -245,27 +247,16 @@ public class MasterController {
         stateHandler.updateTargets(tSystem);
         tController.setAngle(tSystem.getAngle());
 
-        iController.update();
-        tController.update();
-        sController.update();
-        bController.update();
-        pController.update();
-        dController.update();
+        for(Subsystem subsystem : subsystems)
+            subsystem.update();
     }
 
-    public void debug(MultipleTelemetry telemetry){
+    public void debug(Telemetry telemetry){
         telemetry.addLine("Bismillah");
         telemetry.addData("x", follower.pose().x());
         telemetry.addData("y", follower.pose().y());
         telemetry.addData("heading", follower.pose().heading());
-        telemetry.addData("loopTime", loopTime);
-        telemetry.addData("loopHz", 1000 / loopTime);
-        telemetry.addData("distance", tSystem.getDistance());
-        telemetry.addData("dx", TurretMath.dX(follower));
-        telemetry.addData("dy", TurretMath.dY(follower));
+        tSystem.debug(telemetry);
         sController.debug(telemetry);
-//        hController.debug(telemetry);
-//        shot.debug(telemetry);
     }
-
 }

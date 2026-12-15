@@ -5,6 +5,9 @@ import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
+import org.firstinspires.ftc.teamcode.bobot.Utilities.Datalog.DataLog;
+import org.firstinspires.ftc.teamcode.bobot.Utilities.Petrichor.PetrichorCore;
+
 import java.util.List;
 
 public abstract class LinearOpModeWrapper extends LinearOpMode {
@@ -18,7 +21,9 @@ public abstract class LinearOpModeWrapper extends LinearOpMode {
 
     protected boolean active() {
         telemetry.update();
-        for (LynxModule hub : hubs) hub.clearBulkCache();
+        DataLog.next();
+        if (!PetrichorCore.on())
+            for (LynxModule hub : hubs) hub.clearBulkCache();
         return opModeIsActive();
     }
 }

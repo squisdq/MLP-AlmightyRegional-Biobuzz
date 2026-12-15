@@ -1,16 +1,17 @@
 package org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Shooter;
 
 import com.acmerobotics.dashboard.config.Config;
-import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Subsystem;
 import org.firstinspires.ftc.teamcode.bobot.Utilities.Hardware.CachingServo;
 
 @Config
-public class TurretController {
+public class TurretController implements Subsystem {
     private final CachingServo tServo1, tServo2;
     private final ElapsedTime blockTimer = new ElapsedTime();
 
@@ -35,6 +36,7 @@ public class TurretController {
         return blockTimer.milliseconds() > settleMs;
     }
 
+    @Override
     public void update(){
         double pos = (175 - tAngle) / 350.0;
 
@@ -47,10 +49,11 @@ public class TurretController {
         tServo2.set(tPos);
     }
 
-    public void debug(MultipleTelemetry telemetry){
+    @Override
+    public void debug(Telemetry telemetry){
         telemetry.addLine("----- TURRET CONTROLLER -----");
         telemetry.addData("tPos", tPos);
         telemetry.addData("tAngle", tAngle);
         telemetry.addData("ready", ready());
     }
-}
+}

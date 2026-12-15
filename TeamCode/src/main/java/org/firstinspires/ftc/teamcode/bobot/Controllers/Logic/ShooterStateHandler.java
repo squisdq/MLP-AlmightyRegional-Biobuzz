@@ -1,37 +1,26 @@
 package org.firstinspires.ftc.teamcode.bobot.Controllers.Logic;
 
-import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
-import com.qualcomm.robotcore.util.ElapsedTime;
-
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.bobot.Controllers.Logic.TargetingSystem.tModes;
-import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Shooter.BlockerController;
 import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Shooter.HoodController;
 import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Shooter.ShooterController;
 import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Tools.IndicatorController;
-import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Tools.IntakeController;
 import org.firstinspires.ftc.teamcode.bobot.Utilities.Data.MLPConstants;
+import org.firstinspires.ftc.teamcode.bobot.Utilities.Data.ShotTable;
 
 public class ShooterStateHandler {
     public enum PowerState { OFF, ON, KILLED }
-    public enum FeedState { IDLE, OPENING, FEEDING }
     public enum sModes { lut, fixed, manual }
 
     private final ShooterController shooter;
     private final HoodController hood;
-    private final IntakeController intake;
-    private final BlockerController blocker;
-    private final ElapsedTime feedTimer = new ElapsedTime();
 
     private PowerState power = PowerState.OFF;
-    private FeedState feed = FeedState.IDLE;
     private sModes sMode = sModes.fixed;
 
-    public ShooterStateHandler(ShooterController shooter, HoodController hood,
-                               IntakeController intake, BlockerController blocker) {
+    public ShooterStateHandler(ShooterController shooter, HoodController hood) {
         this.shooter = shooter;
         this.hood = hood;
-        this.intake = intake;
-        this.blocker = blocker;
     }
 
     public void setShooter(boolean on) {
@@ -65,45 +54,6 @@ public class ShooterStateHandler {
         return shooter.atTarget();
     }
 
-    public void shoot() {
-        if (!isOn()) {
-            if (feed != FeedState.IDLE) {
-                intake.intake(0);
-                afterShoot();
-            }
-            return;
-        }
-
-        switch (feed) {
-            case IDLE:
-                intake.intake(0);
-                blocker.setSupplyPos();
-                feedTimer.reset();
-                feed = FeedState.OPENING;
-                break;
-            case OPENING:
-                if (feedTimer.milliseconds() < MLPConstants.shootDelay)
-                    break;
-                feed = FeedState.FEEDING;
-            case FEEDING:
-                intake.intake(MLPConstants.shootPower);
-                break;
-        }
-    }
-
-    public void afterShoot() {
-        feed = FeedState.IDLE;
-        blocker.setBlockPos();
-    }
-
-    public boolean isShooting() {
-        return feed != FeedState.IDLE;
-    }
-
-    public FeedState getFeedState() {
-        return feed;
-    }
-
     public void onAimModeChanged(tModes tMode) {
         if (sMode != sModes.manual)
             sMode = tMode == tModes.gCentric || tMode == tModes.pCentric ? sModes.lut : sModes.fixed;
@@ -128,16 +78,14 @@ public class ShooterStateHandler {
             return;
         }
 
-        double fTarget = MLPConstants.fixF;
-
         if (sMode == sModes.lut) {
-            double lutDistance = aimer.getLutDistance();
-            fTarget = shooter.getSLut(lutDistance);
-            hood.setDistance(lutDistance);
-        } else
+            double distance = aimer.getLutDistance();
+            shooter.setTarget(ShotTable.flywheel.get(distance));
+            hood.setPos(ShotTable.hood.get(distance));
+        } else {
+            shooter.setTarget(MLPConstants.fixF);
             hood.setPos(MLPConstants.fixHood);
-
-        shooter.setTarget(fTarget);
+        }
     }
 
     public IndicatorController.Color indicatorColor() {
@@ -148,9 +96,8 @@ public class ShooterStateHandler {
         }
     }
 
-    public void debug(MultipleTelemetry telemetry) {
+    public void debug(Telemetry telemetry) {
         telemetry.addData("SSM: power", power);
-        telemetry.addData("SSM: feed", feed);
         telemetry.addData("SSM: sMode", sMode);
     }
 }

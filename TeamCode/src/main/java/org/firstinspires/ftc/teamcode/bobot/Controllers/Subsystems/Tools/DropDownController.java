@@ -1,15 +1,17 @@
 package org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Tools;
 
+import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 
+import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Subsystem;
 import org.firstinspires.ftc.teamcode.bobot.Utilities.Hardware.CachingServo;
 
-public class DropDownController {
-    private final CachingServo dropServo;
+@Config
+public class DropDownController implements Subsystem {
+    public static double upPos = 0.5, downPos = 0.1;
 
-    private final double upPos = 0.5;
-    private final double downPos = 0.1;
+    private final CachingServo dropServo;
     private double pos = upPos;
 
     public DropDownController(HardwareMap hMap){
@@ -30,6 +32,7 @@ public class DropDownController {
         this.pos = pos;
     }
 
+    @Override
     public void update(){
         dropServo.set(pos);
     }

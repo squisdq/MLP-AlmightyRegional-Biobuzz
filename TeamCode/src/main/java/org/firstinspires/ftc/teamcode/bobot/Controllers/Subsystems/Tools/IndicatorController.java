@@ -1,14 +1,15 @@
 package org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Tools;
 
 import com.acmerobotics.dashboard.config.Config;
-import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.Range;
 
+import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Subsystem;
 import org.firstinspires.ftc.teamcode.bobot.Utilities.Hardware.CachingServo;
 
 @Config
-public class IndicatorController {
+public class IndicatorController implements Subsystem {
     public enum Color { OFF, RED, ORANGE, YELLOW, SAGE, GREEN, AZURE, BLUE, INDIGO, VIOLET, WHITE }
 
     private final CachingServo lgbt;
@@ -31,7 +32,11 @@ public class IndicatorController {
 
     public void setPos(double pos){
         this.pos = Range.clip(pos, 0, 1);
-        lgbt.set(this.pos);
+    }
+
+    @Override
+    public void update(){
+        lgbt.set(pos);
     }
 
     public void blink(Color a, Color b, double periodMs){
@@ -58,9 +63,10 @@ public class IndicatorController {
         }
     }
 
-    public void debug(MultipleTelemetry telemetry){
+    @Override
+    public void debug(Telemetry telemetry){
         telemetry.addLine("----- INDICATOR CONTROLLER -----");
         telemetry.addData("IC: Color", color);
         telemetry.addData("IC: Pos", pos);
     }
-}
+}

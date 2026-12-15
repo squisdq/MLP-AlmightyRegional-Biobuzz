@@ -33,6 +33,7 @@ public class Profiler {
         int count = (int) samples[size];
         samples[count % size] = nanos / 1e6;
         samples[size] = count + 1;
+        DataLog.put(name, nanos / 1e6);
     }
 
     public static void print(Telemetry telemetry) {

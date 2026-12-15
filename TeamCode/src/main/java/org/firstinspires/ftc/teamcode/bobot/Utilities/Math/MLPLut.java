@@ -8,11 +8,26 @@ public class MLPLut {
     private final List<Double> xData;
     private final List<Double> yData;
     private final boolean allowExtrapolation;
+    private final double[] slopes;
 
-    private MLPLut(List<Double> xData, List<Double> yData, boolean allowExtrapolation) {
+    private MLPLut(List<Double> xData, List<Double> yData, boolean allowExtrapolation, boolean hermite) {
         this.xData = xData;
         this.yData = yData;
         this.allowExtrapolation = allowExtrapolation;
+        slopes = hermite ? slopes() : null;
+    }
+
+    private double[] slopes() {
+        int n = xData.size();
+        double[] m = new double[n];
+        for (int i = 0; i < n; i++) {
+            double left = i > 0 ? (yData.get(i) - yData.get(i - 1)) / (xData.get(i) - xData.get(i - 1)) : Double.NaN;
+            double right = i < n - 1 ? (yData.get(i + 1) - yData.get(i)) / (xData.get(i + 1) - xData.get(i)) : Double.NaN;
+            if (Double.isNaN(left)) m[i] = right;
+            else if (Double.isNaN(right)) m[i] = left;
+            else m[i] = left * right <= 0 ? 0 : 2 / (1 / left + 1 / right);
+        }
+        return m;
     }
 
     public static Builder builder() {
@@ -46,7 +61,9 @@ public class MLPLut {
             double x0 = xData.get(i);
             double x1 = xData.get(i + 1);
             if (x >= x0 && x <= x1) {
-                return interpolate(x, x0, yData.get(i), x1, yData.get(i + 1));
+                return slopes == null
+                        ? interpolate(x, x0, yData.get(i), x1, yData.get(i + 1))
+                        : hermite(x, i);
             }
         }
 
@@ -59,6 +76,16 @@ public class MLPLut {
         }
         double t = (x - x0) / (x1 - x0);
         return y0 + t * (y1 - y0);
+    }
+
+    private double hermite(double x, int i) {
+        double h = xData.get(i + 1) - xData.get(i);
+        if (h == 0) {
+            return yData.get(i);
+        }
+        double t = (x - xData.get(i)) / h, t2 = t * t, t3 = t2 * t;
+        return (2 * t3 - 3 * t2 + 1) * yData.get(i) + (t3 - 2 * t2 + t) * h * slopes[i]
+                + (-2 * t3 + 3 * t2) * yData.get(i + 1) + (t3 - t2) * h * slopes[i + 1];
     }
 
     private double extrapolate(double x, int i0, int i1) {
@@ -85,6 +112,7 @@ public class MLPLut {
         private final List<Double> xData = new ArrayList<>();
         private final List<Double> yData = new ArrayList<>();
         private boolean allowExtrapolation = false;
+        private boolean hermite = false;
 
         public Builder add(double x, double y) {
             xData.add(x);
@@ -102,6 +130,11 @@ public class MLPLut {
             return this;
         }
 
+        public Builder hermite(boolean value) {
+            this.hermite = value;
+            return this;
+        }
+
         public MLPLut build() {
             int n = xData.size();
             for (int i = 1; i < n; i++) {
@@ -116,7 +149,7 @@ public class MLPLut {
                 xData.set(j + 1, xKey);
                 yData.set(j + 1, yKey);
             }
-            return new MLPLut(xData, yData, allowExtrapolation);
+            return new MLPLut(xData, yData, allowExtrapolation, hermite);
         }
     }
-}
+}

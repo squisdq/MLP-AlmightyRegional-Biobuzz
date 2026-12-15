@@ -4,7 +4,9 @@ import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.bobot.Utilities.Data.MLPConstants;
+import org.firstinspires.ftc.teamcode.bobot.Utilities.Data.PoseStorage;
 import org.firstinspires.ftc.teamcode.bobot.Utilities.Math.TurretMath;
 
 public class TargetingSystem {
@@ -13,38 +15,46 @@ public class TargetingSystem {
     private final Follower follower;
 
     private tModes mode = tModes.gCentric;
-    private boolean swmOn = true;
+    private boolean swmOn = true, far, fieldRight = true;
 
     private double angle, distance, holdAngle, futureDistance;
     private boolean hasHold, futureValid;
-    private Pose endPose;
+    private Pose hive = PoseStorage.rightHivePoseNear;
 
     public TargetingSystem(Follower follower) {
         this.follower = follower;
-        TurretMath.right = true;
     }
 
     public void update() {
+        Pose pose = follower.pose();
+        if (mode == tModes.pCentric) {
+            Path path = follower.currentPath();
+            pose = path != null ? path.endPose() : pose;
+        }
+
+        boolean right = mode == tModes.fCentric ? fieldRight : pose.y() < 72;
+        hive = right
+                ? far ? PoseStorage.rightHivePoseFar : PoseStorage.rightHivePoseNear
+                : far ? PoseStorage.leftHivePoseFar : PoseStorage.leftHivePoseNear;
+
         switch (mode) {
             case gCentric:
                 angle = swmOn
-                        ? TurretMath.calculateGoalCentricAngle(follower)
-                        : TurretMath.calculateGoalCentricAngleWithoutSOTM(follower);
+                        ? TurretMath.calculateGoalCentricAngle(follower, hive)
+                        : TurretMath.calculateGoalCentricAngleWithoutSOTM(follower, hive);
                 break;
             case pCentric:
-                Path path = follower.currentPath();
-                endPose = path != null ? path.endPose() : follower.pose();
-                angle = TurretMath.calculateEndAngle(endPose);
+                angle = TurretMath.calculateEndAngle(pose, hive);
                 break;
             case fCentric:
-                angle = TurretMath.calculateFieldCentricAngle(follower);
+                angle = TurretMath.calculateFieldCentricAngle(follower, fieldRight);
                 break;
             default:
-                angle = TurretMath.getRobotCentricAngle();
+                angle = 0;
                 break;
         }
 
-        distance = mode == tModes.pCentric ? TurretMath.getEndDistance(endPose) : TurretMath.getDistance(follower);
+        distance = mode == tModes.pCentric ? TurretMath.getEndDistance(pose, hive) : TurretMath.getDistance(follower, hive);
         futureValid = false;
 
         if (mode == tModes.gCentric) {
@@ -66,7 +76,7 @@ public class TargetingSystem {
 
     public double getFutureDistance() {
         if (!futureValid) {
-            futureDistance = TurretMath.getFutureDistance(follower);
+            futureDistance = TurretMath.getFutureDistance(follower, hive);
             futureValid = true;
         }
         return futureDistance;
@@ -74,6 +84,10 @@ public class TargetingSystem {
 
     public double getLutDistance() {
         return mode == tModes.pCentric || !swmOn ? distance : getFutureDistance();
+    }
+
+    public Pose getHive() {
+        return hive;
     }
 
     public void setMode(tModes mode) {
@@ -101,10 +115,19 @@ public class TargetingSystem {
     }
 
     public void sweepGoal() {
-        TurretMath.right = !TurretMath.right;
+        fieldRight = !fieldRight;
     }
 
     public void sweepAim() {
-        TurretMath.far = !TurretMath.far;
+        far = !far;
+    }
+
+    public void debug(Telemetry telemetry) {
+        telemetry.addData("TS: mode", mode);
+        telemetry.addData("TS: fieldRight", fieldRight);
+        telemetry.addData("TS: distance", distance);
+        Pose future = TurretMath.getFuturePose(follower, hive);
+        telemetry.addData("TS: dx", hive.x() - future.x());
+        telemetry.addData("TS: dy", hive.y() - future.y());
     }
 }

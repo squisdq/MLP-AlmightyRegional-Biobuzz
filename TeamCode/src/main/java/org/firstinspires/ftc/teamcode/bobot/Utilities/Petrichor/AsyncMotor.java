@@ -2,6 +2,8 @@ package org.firstinspires.ftc.teamcode.bobot.Utilities.Petrichor;
 
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
+
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -10,7 +12,9 @@ import java.lang.reflect.Proxy;
 public class AsyncMotor implements InvocationHandler {
     private final DcMotorEx motor;
     private volatile double target;
-    private double last;
+    private double last = Double.NaN;
+    private volatile double amps;
+    private volatile boolean wantCurrent;
 
     private AsyncMotor(DcMotorEx motor){
         this.motor = motor;
@@ -30,6 +34,11 @@ public class AsyncMotor implements InvocationHandler {
             case "setPower":
                 target = (double) args[0];
                 return null;
+            case "getPower":
+                return target;
+            case "getCurrent":
+                wantCurrent = true;
+                return args[0] == CurrentUnit.AMPS ? amps : amps * 1000;
             case "hashCode":
                 return System.identityHashCode(proxy);
             case "equals":
@@ -40,6 +49,15 @@ public class AsyncMotor implements InvocationHandler {
         } catch(InvocationTargetException e){
             throw e.getCause();
         }
+    }
+
+    void refresh(){
+        motor.getCurrentPosition();
+    }
+
+    void poll(){
+        if(wantCurrent)
+            amps = motor.getCurrent(CurrentUnit.AMPS);
     }
 
     void flush(){

@@ -1,26 +1,23 @@
 package org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Tools;
 
+import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 
+import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Subsystem;
 import org.firstinspires.ftc.teamcode.bobot.Utilities.Hardware.CachingServo;
 
-public class PushBackController {
-    private final CachingServo armServo;
+@Config
+public class PushBackController implements Subsystem {
+    public static double upPos = 0.62, flowerPos = 0.12;
 
-    private final double upPos = 0.62;
-    private final double flowerPos = 0.12;
+    private final CachingServo armServo;
     private double pos = upPos;
 
     public PushBackController(HardwareMap hMap){
         armServo = new CachingServo(hMap, "armServo");
         armServo.setDirection(Servo.Direction.FORWARD);
         armServo.setPwm(500, 2500);
-    }
-
-    public void initServo(double pos){
-        this.pos = pos;
-        armServo.set(pos);
     }
 
     public void setUpPos(){
@@ -35,6 +32,7 @@ public class PushBackController {
         this.pos = pos;
     }
 
+    @Override
     public void update(){
         armServo.set(pos);
     }

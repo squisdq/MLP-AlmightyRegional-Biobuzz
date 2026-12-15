@@ -7,6 +7,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Shooter.HoodController;
+import org.firstinspires.ftc.teamcode.bobot.Utilities.Data.ShotTable;
 
 @Config
 @TeleOp(group = "!1Tests")
@@ -23,12 +24,13 @@ public class HoodTest extends LinearOpMode {
         waitForStart();
         while(opModeIsActive()){
             if(useDistance)
-                hController.setDistance(distance);
+                hController.setPos(ShotTable.hood.get(distance));
             else
                 hController.setPos(pos);
 
+            hController.update();
             hController.debug(multipleTelemetry);
             multipleTelemetry.update();
         }
     }
-}
+}

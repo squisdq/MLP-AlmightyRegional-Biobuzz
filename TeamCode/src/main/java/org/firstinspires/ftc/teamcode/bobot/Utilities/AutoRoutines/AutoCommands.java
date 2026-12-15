@@ -42,8 +42,7 @@ public class AutoCommands {
         return sequential(
                 shooter(true),
                 waitUntil(master::atTarget),
-                race(infinite(master::shoot), waitMs(ms)),
-                instant(master::afterShoot)
+                race(master.shoot(), waitMs(ms))
         );
     }
-}
+}

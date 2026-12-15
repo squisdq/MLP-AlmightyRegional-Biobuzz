@@ -22,9 +22,9 @@ import static org.firstinspires.ftc.teamcode.bobot.Utilities.AutoRoutines.Follow
 import static org.firstinspires.ftc.teamcode.bobot.Utilities.AutoRoutines.FollowCommands.withT;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.bobot.Controllers.MasterController;
+import org.firstinspires.ftc.teamcode.bobot.Utilities.Base.LinearOpModeWrapper;
 import org.firstinspires.ftc.teamcode.bobot.Controllers.Logic.TargetingSystem;
 import org.firstinspires.ftc.teamcode.bobot.Utilities.AutoRoutines.AutoCommands;
 import org.firstinspires.ftc.teamcode.bobot.Utilities.Data.PoseStorage;
@@ -32,7 +32,7 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 @Config
 @Autonomous(name = "3 TIP", group = "!0Auto")
-public class Auto3 extends LinearOpMode {
+public class Auto3 extends LinearOpModeWrapper {
     public static boolean isTipped = true;
     private final double intakeMS = 1500, shootMS = 800;
     private Follower follower;
@@ -95,6 +95,7 @@ public class Auto3 extends LinearOpMode {
     @Override
     public void runOpMode() {
         Scheduler.reset();
+        setup();
         follower = Constants.create(hardwareMap);
         follower.setPose(start);
         follower.update();
@@ -107,10 +108,10 @@ public class Auto3 extends LinearOpMode {
         waitForStart();
         schedule(autoRoutine());
 
-        while (opModeIsActive()) {
+        while (active()) {
             follower.update();
-            masterController.update();
             Scheduler.execute();
+            masterController.update();
 
             telemetry.addData("x", follower.pose().x());
             telemetry.addData("y", follower.pose().y());
@@ -120,7 +121,6 @@ public class Auto3 extends LinearOpMode {
                 telemetry.addData("Current path distance remaining", follower.distanceToEndpoint());
                 telemetry.addData("Path number", follower.pathIndex());
             }
-            telemetry.update();
         }
         PoseStorage.startPose = follower.pose();
     }

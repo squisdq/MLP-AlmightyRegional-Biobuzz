@@ -1,8 +1,16 @@
 package org.firstinspires.ftc.teamcode.bobot.OpModes.Tests;
 
+import static com.pedropathing.ivy.commands.Commands.infinite;
+import static com.pedropathing.ivy.commands.Commands.instant;
+import static com.pedropathing.ivy.commands.Commands.onInterrupt;
+import static com.pedropathing.ivy.groups.Groups.race;
+import static com.pedropathing.ivy.groups.Groups.sequential;
+
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
+import com.pedropathing.ivy.Command;
+import com.pedropathing.ivy.Scheduler;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -36,9 +44,11 @@ public class ToolTest extends OpMode {
     private List<LynxModule> hubs;
     private MultipleTelemetry multipleTelemetry;
     private MLPGamepad pad;
+    private Command shoot;
 
     @Override
     public void init() {
+        Scheduler.reset();
         iController = new IntakeController(hardwareMap);
         sController = new ShooterController(hardwareMap);
         bController = new BlockerController(hardwareMap);
@@ -51,8 +61,20 @@ public class ToolTest extends OpMode {
         for(LynxModule hub : hubs)
             hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
 
-        stateHandler = new ShooterStateHandler(sController, hController, iController, bController);
+        stateHandler = new ShooterStateHandler(sController, hController);
         stateHandler.setManual();
+
+        shoot = race(
+                sequential(
+                        instant(() -> iController.intake(0)),
+                        bController.open(),
+                        infinite(() -> iController.intake(MLPConstants.shootPower))
+                ),
+                onInterrupt(() -> {
+                    iController.intake(0);
+                    bController.setBlockPos();
+                })
+        );
 
         pController.update();
         dController.update();
@@ -69,16 +91,17 @@ public class ToolTest extends OpMode {
 
         pad.update();
 
+        if(pad.rightTrigger.rising && stateHandler.isOn())
+            shoot.schedule();
+        if(pad.rightTrigger.falling)
+            shoot.cancel();
+
         if(pad.leftTrigger.down)
             iController.intake(1);
         else if(pad.leftBumper.down)
             iController.intake(-0.4);
-        else if(pad.rightTrigger.down)
-            stateHandler.shoot();
-        else {
+        else if(!shoot.isScheduled())
             iController.intake(0);
-            stateHandler.afterShoot();
-        }
 
         if(pad.rightBumper.click)
             stateHandler.toggleShooter();
@@ -97,7 +120,9 @@ public class ToolTest extends OpMode {
         MLPConstants.fixF = speed;
         MLPConstants.fixHood = angle;
 
-        if(iController.getPower() != 0 || stateHandler.isShooting())
+        Scheduler.execute();
+
+        if(iController.getPower() != 0 || shoot.isScheduled())
             dController.setDownPos();
         else
             dController.setUpPos();
@@ -110,6 +135,8 @@ public class ToolTest extends OpMode {
         bController.update();
         pController.update();
         dController.update();
+        hController.update();
+        lgbtController.update();
 
         sController.debug(multipleTelemetry);
         stateHandler.debug(multipleTelemetry);
