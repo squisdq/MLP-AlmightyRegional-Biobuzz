@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.bobot.Utilities.AutoRoutines;
+package org.firstinspires.ftc.teamcode.bobot.Utilities.Auto;
 
 import static com.pedropathing.ivy.commands.Commands.*;
 import static com.pedropathing.ivy.groups.Groups.deadline;

@@ -7,18 +7,19 @@ import com.pedropathing.paths.Path;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.bobot.Utilities.Data.MLPConstants;
 import org.firstinspires.ftc.teamcode.bobot.Utilities.Data.PoseStorage;
-import org.firstinspires.ftc.teamcode.bobot.Utilities.Math.TurretMath;
+import org.firstinspires.ftc.teamcode.bobot.Utilities.Data.ShotTable;
 
 public class TargetingSystem {
     public enum tModes { gCentric, fCentric, rCentric, pCentric }
+    public enum sModes { lut, fixed, manual }
 
     private final Follower follower;
 
     private tModes mode = tModes.gCentric;
-    private boolean swmOn = true, far, fieldRight = true;
-
-    private double angle, distance, holdAngle, futureDistance;
-    private boolean hasHold, futureValid;
+    private sModes sMode = sModes.lut;
+    private boolean swmOn = true, far, fieldRight = true, hasHold;
+    private double angle, distance, lutDistance, holdAngle, flywheel, hood;
+    public double fixF = MLPConstants.fixF, fixHood = MLPConstants.fixHood;
     private Pose hive = PoseStorage.rightHivePoseNear;
 
     public TargetingSystem(Follower follower) {
@@ -55,7 +56,7 @@ public class TargetingSystem {
         }
 
         distance = mode == tModes.pCentric ? TurretMath.getEndDistance(pose, hive) : TurretMath.getDistance(follower, hive);
-        futureValid = false;
+        lutDistance = mode == tModes.pCentric || !swmOn ? distance : TurretMath.getFutureDistance(follower, hive);
 
         if (mode == tModes.gCentric) {
             if (distance >= MLPConstants.nearRadius || !hasHold) {
@@ -64,6 +65,9 @@ public class TargetingSystem {
             }
             angle = holdAngle;
         }
+
+        flywheel = sMode == sModes.lut ? ShotTable.flywheel.get(lutDistance) : fixF;
+        hood = sMode == sModes.lut ? ShotTable.hood.get(lutDistance) : fixHood;
     }
 
     public double getAngle() {
@@ -74,32 +78,35 @@ public class TargetingSystem {
         return distance;
     }
 
-    public double getFutureDistance() {
-        if (!futureValid) {
-            futureDistance = TurretMath.getFutureDistance(follower, hive);
-            futureValid = true;
-        }
-        return futureDistance;
+    public double getFlywheel() {
+        return flywheel;
     }
 
-    public double getLutDistance() {
-        return mode == tModes.pCentric || !swmOn ? distance : getFutureDistance();
+    public double getHood() {
+        return hood;
     }
 
     public Pose getHive() {
         return hive;
     }
 
-    public void setMode(tModes mode) {
-        this.mode = mode;
-    }
-
     public tModes getMode() {
         return mode;
     }
 
+    public void setMode(tModes mode) {
+        this.mode = mode;
+        if (sMode != sModes.manual)
+            sMode = mode == tModes.gCentric || mode == tModes.pCentric ? sModes.lut : sModes.fixed;
+    }
+
     public void sweepMode() {
-        mode = mode == tModes.gCentric ? tModes.fCentric : tModes.gCentric;
+        setMode(mode == tModes.gCentric ? tModes.fCentric : tModes.gCentric);
+    }
+
+    public void toggleManual() {
+        sMode = sMode == sModes.manual ? sModes.fixed : sModes.manual;
+        setMode(mode);
     }
 
     public void setSWM(boolean on) {
@@ -110,24 +117,12 @@ public class TargetingSystem {
         swmOn = !swmOn;
     }
 
-    public boolean isSWMOn() {
-        return swmOn;
-    }
-
     public void sweepGoal() {
         fieldRight = !fieldRight;
     }
 
-    public void sweepAim() {
-        far = !far;
-    }
-
     public void debug(Telemetry telemetry) {
-        telemetry.addData("TS: mode", mode);
-        telemetry.addData("TS: fieldRight", fieldRight);
-        telemetry.addData("TS: distance", distance);
-        Pose future = TurretMath.getFuturePose(follower, hive);
-        telemetry.addData("TS: dx", hive.x() - future.x());
-        telemetry.addData("TS: dy", hive.y() - future.y());
+        telemetry.addData("Targeting", "%s  %s  swm %b  %s", mode, sMode, swmOn, fieldRight ? "right" : "left");
+        telemetry.addData("Shot", "dist %.1f  lut %.1f  f %.0f  hood %.2f", distance, lutDistance, flywheel, hood);
     }
 }

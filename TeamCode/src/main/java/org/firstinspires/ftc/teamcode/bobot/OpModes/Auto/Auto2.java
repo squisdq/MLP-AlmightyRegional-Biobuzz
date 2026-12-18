@@ -12,14 +12,14 @@ import com.pedropathing.ivy.Scheduler;
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
-import static org.firstinspires.ftc.teamcode.bobot.Utilities.AutoRoutines.FollowCommands.slowFollow;
+import static org.firstinspires.ftc.teamcode.bobot.Utilities.Auto.FollowCommands.slowFollow;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
-import org.firstinspires.ftc.teamcode.bobot.Controllers.MasterController;
+import org.firstinspires.ftc.teamcode.bobot.Controllers.Robot;
 import org.firstinspires.ftc.teamcode.bobot.Utilities.Base.LinearOpModeWrapper;
 import org.firstinspires.ftc.teamcode.bobot.Utilities.Data.PoseStorage;
-import org.firstinspires.ftc.teamcode.bobot.Utilities.AutoRoutines.AutoCommands;
+import org.firstinspires.ftc.teamcode.bobot.Controllers.Logic.AutoCommands;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
@@ -29,7 +29,7 @@ public class Auto2 extends LinearOpModeWrapper {
     private final double intakeMS = 1800, shootMS = 2000;
     private Follower follower;
     private AutoCommands commands;
-    private MasterController masterController;
+    private Robot robot;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
@@ -92,9 +92,9 @@ public class Auto2 extends LinearOpModeWrapper {
         follower = Constants.create(hardwareMap);
         follower.setPose(start);
         follower.update();
-        masterController = new MasterController(hardwareMap, follower);
-        masterController.initServo();
-        commands = new AutoCommands(masterController);
+        robot = new Robot(hardwareMap, follower);
+        robot.initServo();
+        commands = new AutoCommands(robot);
 
         waitForStart();
         schedule(autoRoutine());
@@ -102,7 +102,7 @@ public class Auto2 extends LinearOpModeWrapper {
         while (active()) {
             follower.update();
             Scheduler.execute();
-            masterController.update();
+            robot.update();
 
             telemetry.addData("x", follower.pose().x());
             telemetry.addData("y", follower.pose().y());

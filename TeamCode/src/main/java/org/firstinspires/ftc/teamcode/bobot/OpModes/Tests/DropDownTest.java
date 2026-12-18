@@ -6,7 +6,7 @@ import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Tools.DropDownController;
+import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Tools.DropDown;
 
 @Config
 @TeleOp(group = "!1Tests")
@@ -15,7 +15,7 @@ public class DropDownTest extends LinearOpMode {
 
     @Override
     public void runOpMode(){
-        DropDownController dController = new DropDownController(hardwareMap);
+        DropDown dController = new DropDown(hardwareMap);
         MultipleTelemetry multipleTelemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
 
         waitForStart();
@@ -27,7 +27,7 @@ public class DropDownTest extends LinearOpMode {
             else
                 dController.setPos(pos);
 
-            dController.update();
+            dController.write();
             multipleTelemetry.addData("pos", pos);
             multipleTelemetry.update();
         }

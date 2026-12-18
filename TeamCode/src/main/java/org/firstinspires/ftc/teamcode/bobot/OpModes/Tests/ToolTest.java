@@ -15,70 +15,71 @@ import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-import org.firstinspires.ftc.teamcode.bobot.Controllers.Logic.ShooterStateHandler;
-import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Shooter.BlockerController;
-import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Shooter.HoodController;
-import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Shooter.ShooterController;
-import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Tools.DropDownController;
-import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Tools.IndicatorController;
-import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Tools.IntakeController;
-import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Tools.PushBackController;
+import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Shooter.Blocker;
+import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Shooter.Hood;
+import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Shooter.Shooter;
+import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Subsystem;
+import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Tools.DropDown;
+import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Tools.Feedback;
+import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Tools.Intake;
+import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Tools.PushBack;
 import org.firstinspires.ftc.teamcode.bobot.Utilities.Data.MLPConstants;
 import org.firstinspires.ftc.teamcode.bobot.Utilities.Input.MLPGamepad;
 
+import java.util.Arrays;
 import java.util.List;
 
 @Config
 @TeleOp(group = "!1Tests", name = "ToolTest")
 public class ToolTest extends OpMode {
-    public static double speed = 1800, angle = 0.27;
+    public static double speed = 1800, angle = 0.3;
 
-    private IntakeController iController;
-    private ShooterController sController;
-    private BlockerController bController;
-    private PushBackController pController;
-    private DropDownController dController;
-    private HoodController hController;
-    private IndicatorController lgbtController;
-    private ShooterStateHandler stateHandler;
+    private Intake intake;
+    private Shooter shooter;
+    private Blocker blocker;
+    private PushBack pushBack;
+    private DropDown dropDown;
+    private Hood hood;
+    private Feedback feedback;
+    private List<Subsystem> subsystems;
     private List<LynxModule> hubs;
     private MultipleTelemetry multipleTelemetry;
     private MLPGamepad pad;
     private Command shoot;
+    private boolean on, killed;
 
     @Override
     public void init() {
         Scheduler.reset();
-        iController = new IntakeController(hardwareMap);
-        sController = new ShooterController(hardwareMap);
-        bController = new BlockerController(hardwareMap);
-        pController = new PushBackController(hardwareMap);
-        dController = new DropDownController(hardwareMap);
-        hController = new HoodController(hardwareMap);
-        lgbtController = new IndicatorController(hardwareMap);
+        intake = new Intake(hardwareMap);
+        shooter = new Shooter(hardwareMap);
+        blocker = new Blocker(hardwareMap);
+        pushBack = new PushBack(hardwareMap);
+        dropDown = new DropDown(hardwareMap);
+        hood = new Hood(hardwareMap);
+        feedback = new Feedback(hardwareMap);
+        feedback.setGamepads(gamepad1);
+        subsystems = Arrays.asList(intake, shooter, blocker, pushBack, dropDown, hood, feedback);
 
         hubs = hardwareMap.getAll(LynxModule.class);
-        for(LynxModule hub : hubs)
+        for (LynxModule hub : hubs)
             hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
-
-        stateHandler = new ShooterStateHandler(sController, hController);
-        stateHandler.setManual();
 
         shoot = race(
                 sequential(
-                        instant(() -> iController.intake(0)),
-                        bController.open(),
-                        infinite(() -> iController.intake(MLPConstants.shootPower))
+                        instant(() -> intake.setPower(0)),
+                        blocker.open(),
+                        infinite(() -> intake.setPower(MLPConstants.shootPower))
                 ),
                 onInterrupt(() -> {
-                    iController.intake(0);
-                    bController.setBlockPos();
+                    intake.setPower(0);
+                    blocker.setBlockPos();
                 })
         );
 
-        pController.update();
-        dController.update();
-        bController.update();
+        pushBack.write();
+        dropDown.write();
+        blocker.write();
 
         pad = new MLPGamepad(gamepad1);
         multipleTelemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
@@ -86,60 +87,54 @@ public class ToolTest extends OpMode {
 
     @Override
     public void loop() {
-        for(LynxModule hub : hubs)
+        for (LynxModule hub : hubs)
             hub.clearBulkCache();
-
+        for (Subsystem subsystem : subsystems)
+            subsystem.read();
         pad.update();
 
-        if(pad.rightTrigger.rising && stateHandler.isOn())
+        if (pad.rightTrigger.rising && on && !killed)
             shoot.schedule();
-        if(pad.rightTrigger.falling)
+        if (pad.rightTrigger.falling)
             shoot.cancel();
 
-        if(pad.leftTrigger.down)
-            iController.intake(1);
-        else if(pad.leftBumper.down)
-            iController.intake(-0.4);
-        else if(!shoot.isScheduled())
-            iController.intake(0);
+        if (!shoot.isScheduled())
+            intake.setPower(pad.leftTrigger.down ? 1 : pad.leftBumper.down ? -MLPConstants.outtakePower : 0);
 
-        if(pad.rightBumper.click)
-            stateHandler.toggleShooter();
-        if(pad.rightBumper.hold)
-            stateHandler.kill();
-        if(pad.y.rising)
-            pController.setUpPos();
-        if(pad.a.rising)
-            pController.setFlowerPos();
-
-        if(stateHandler.isOn())
-            gamepad1.rumble(100);
-        if(stateHandler.isOn() && stateHandler.atTarget())
-            gamepad2.rumble(100);
-
-        MLPConstants.fixF = speed;
-        MLPConstants.fixHood = angle;
+        if (pad.rightBumper.click) {
+            on = killed || !on;
+            killed = false;
+        }
+        if (pad.rightBumper.hold) {
+            killed = true;
+            feedback.killed();
+        }
+        if (pad.y.rising)
+            pushBack.setUpPos();
+        if (pad.a.rising)
+            pushBack.setFlowerPos();
 
         Scheduler.execute();
 
-        if(iController.getPower() != 0 || shoot.isScheduled())
-            dController.setDownPos();
+        if (intake.getPower() != 0 || shoot.isScheduled())
+            dropDown.setDownPos();
         else
-            dController.setUpPos();
+            dropDown.setUpPos();
 
-        lgbtController.setColor(stateHandler.indicatorColor());
-        stateHandler.updateTargets(null);
+        if (killed)
+            shooter.setIdle(0);
+        else if (!on)
+            shooter.setIdle(MLPConstants.idleF);
+        else {
+            shooter.setTarget(speed);
+            hood.setPos(angle);
+        }
+        feedback.setColor(killed ? Feedback.Color.RED : !on ? Feedback.Color.VIOLET : shooter.atTarget() ? Feedback.Color.GREEN : Feedback.Color.BLUE);
 
-        iController.update();
-        sController.update();
-        bController.update();
-        pController.update();
-        dController.update();
-        hController.update();
-        lgbtController.update();
-
-        sController.debug(multipleTelemetry);
-        stateHandler.debug(multipleTelemetry);
+        for (Subsystem subsystem : subsystems) {
+            subsystem.write();
+            subsystem.debug(multipleTelemetry);
+        }
         multipleTelemetry.update();
     }
 }

@@ -6,7 +6,7 @@ import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Shooter.HoodController;
+import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Shooter.Hood;
 import org.firstinspires.ftc.teamcode.bobot.Utilities.Data.ShotTable;
 
 @Config
@@ -18,7 +18,7 @@ public class HoodTest extends LinearOpMode {
 
     @Override
     public void runOpMode(){
-        HoodController hController = new HoodController(hardwareMap);
+        Hood hController = new Hood(hardwareMap);
         MultipleTelemetry multipleTelemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
 
         waitForStart();
@@ -28,9 +28,9 @@ public class HoodTest extends LinearOpMode {
             else
                 hController.setPos(pos);
 
-            hController.update();
+            hController.write();
             hController.debug(multipleTelemetry);
             multipleTelemetry.update();
         }
     }
-}
+}

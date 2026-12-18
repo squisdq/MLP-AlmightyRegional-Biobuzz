@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.bobot.Utilities.Base;
+package org.firstinspires.ftc.teamcode.bobot.Utilities.Log;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 

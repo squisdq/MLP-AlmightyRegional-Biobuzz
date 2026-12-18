@@ -5,12 +5,12 @@ import com.pedropathing.follower.ManualDrive;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.Gamepad;
 
-import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Tools.IntakeController;
+import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Tools.Intake;
 import org.firstinspires.ftc.teamcode.bobot.Utilities.Data.PoseStorage;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 public class DriveIntakeTest extends OpMode {
-    private IntakeController iController;
+    private Intake iController;
     private Follower follower;
     private double iPower;
 
@@ -19,17 +19,17 @@ public class DriveIntakeTest extends OpMode {
         follower = Constants.create(hardwareMap);
         follower.setPose(PoseStorage.startPose);
         follower.update();
-        iController = new IntakeController(hardwareMap);
+        iController = new Intake(hardwareMap);
         iPower = 0;
     }
 
     @Override
     public void loop() {
         iPower = gamepad1.right_trigger;
-        iController.intake(iPower);
+        iController.setPower(iPower);
 
         drive(false, gamepad1);
-        iController.update();
+        iController.write();
         follower.update();
     }
 

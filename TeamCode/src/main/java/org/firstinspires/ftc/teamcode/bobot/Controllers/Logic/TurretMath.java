@@ -1,10 +1,13 @@
-package org.firstinspires.ftc.teamcode.bobot.Utilities.Math;
+package org.firstinspires.ftc.teamcode.bobot.Controllers.Logic;
 
 import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.pedropathing.math.Vector2D;
 import com.pedropathing.utils.Pair;
+
+import org.firstinspires.ftc.teamcode.bobot.Utilities.Math.AnisotropicLambertApproximator;
+import org.firstinspires.ftc.teamcode.bobot.Utilities.Math.MLPLut;
 
 @Config
 public class TurretMath {

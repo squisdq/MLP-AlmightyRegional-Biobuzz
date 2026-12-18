@@ -10,10 +10,10 @@ import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
-import org.firstinspires.ftc.teamcode.bobot.Controllers.MasterController;
+import org.firstinspires.ftc.teamcode.bobot.Controllers.Robot;
 import org.firstinspires.ftc.teamcode.bobot.Utilities.Data.PoseStorage;
-import org.firstinspires.ftc.teamcode.bobot.Utilities.Datalog.DataLog;
-import org.firstinspires.ftc.teamcode.bobot.Utilities.Datalog.Profiler;
+import org.firstinspires.ftc.teamcode.bobot.Utilities.Log.DataLog;
+import org.firstinspires.ftc.teamcode.bobot.Utilities.Log.Profiler;
 import org.firstinspires.ftc.teamcode.bobot.Utilities.Input.BindMapConsumer;
 import org.firstinspires.ftc.teamcode.bobot.Utilities.Input.MLPGamepad;
 import org.firstinspires.ftc.teamcode.bobot.Utilities.Petrichor.PetrichorCore;
@@ -27,7 +27,7 @@ public abstract class OpModeWrapper extends OpMode {
 
     protected final BindMapConsumer binds = new BindMapConsumer();
     protected Follower follower;
-    protected MasterController master;
+    protected Robot robot;
     protected MLPGamepad pad1, pad2;
 
     private List<LynxModule> hubs;
@@ -53,8 +53,9 @@ public abstract class OpModeWrapper extends OpMode {
         telemetry.setDisplayFormat(Telemetry.DisplayFormat.MONOSPACE);
 
         follower = Constants.create(hardwareMap);
-        master = new MasterController(hardwareMap, follower);
-        master.initServo();
+        robot = new Robot(hardwareMap, follower);
+        robot.initServo();
+        robot.feedback.setGamepads(gamepad1, gamepad2);
         follower.setPose(PoseStorage.startPose);
         follower.update();
 
@@ -81,10 +82,10 @@ public abstract class OpModeWrapper extends OpMode {
         Scheduler.execute();
         Profiler.mark("commands");
 
-        master.update();
+        robot.update();
         Profiler.mark("subsystems");
 
-        master.debug(telemetry);
+        robot.debug(telemetry);
         debug();
         if (PetrichorCore.on())
             telemetry.addData("petrichor", "%.0f Hz  read %.1f  write %.1f ms  %s",

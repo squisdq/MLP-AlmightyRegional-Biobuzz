@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.bobot.Utilities.Math;
+package org.firstinspires.ftc.teamcode.bobot.Utilities.Control;
 
 public class LowPassFilter {
     private double alpha;

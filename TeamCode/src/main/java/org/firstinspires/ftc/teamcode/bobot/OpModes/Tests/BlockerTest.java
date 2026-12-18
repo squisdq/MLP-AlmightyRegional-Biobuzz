@@ -6,7 +6,7 @@ import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Shooter.BlockerController;
+import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Shooter.Blocker;
 
 @Config
 @TeleOp(group = "!1Tests")
@@ -15,7 +15,7 @@ public class BlockerTest extends LinearOpMode {
 
     @Override
     public void runOpMode(){
-        BlockerController bController = new BlockerController(hardwareMap);
+        Blocker bController = new Blocker(hardwareMap);
         MultipleTelemetry multipleTelemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
 
         waitForStart();
@@ -27,7 +27,7 @@ public class BlockerTest extends LinearOpMode {
             else
                 bController.setPos(pos);
 
-            bController.update();
+            bController.write();
             multipleTelemetry.addData("pos", pos);
             multipleTelemetry.update();
         }

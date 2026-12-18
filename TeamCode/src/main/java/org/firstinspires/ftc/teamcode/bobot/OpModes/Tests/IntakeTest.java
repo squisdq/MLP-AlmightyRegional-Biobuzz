@@ -7,12 +7,12 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
-import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Tools.IntakeController;
+import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Tools.Intake;
 
 @Config
 @TeleOp(group = "!1Tests")
-public class IntakeTets extends OpMode {
-    IntakeController iController;
+public class IntakeTest extends OpMode {
+    Intake iController;
     public static double iPower, armPos;
 
     FtcDashboard dashboard = FtcDashboard.getInstance();
@@ -21,16 +21,16 @@ public class IntakeTets extends OpMode {
 
     @Override
     public void init() {
-        iController = new IntakeController(hardwareMap);
+        iController = new Intake(hardwareMap);
 
         multipleTelemetry = new MultipleTelemetry(telemetry, dashboardTelemetry);
     }
 
     @Override
     public void loop() {
-        iController.intake(iPower);
+        iController.setPower(iPower);
 
-        iController.update();
+        iController.write();
         iController.debug(multipleTelemetry);
         multipleTelemetry.update();
     }

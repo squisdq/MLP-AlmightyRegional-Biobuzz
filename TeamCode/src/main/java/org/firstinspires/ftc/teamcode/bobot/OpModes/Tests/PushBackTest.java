@@ -6,7 +6,7 @@ import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Tools.PushBackController;
+import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Tools.PushBack;
 
 @Config
 @TeleOp(group = "!1Tests")
@@ -15,7 +15,7 @@ public class PushBackTest extends LinearOpMode {
 
     @Override
     public void runOpMode(){
-        PushBackController pController = new PushBackController(hardwareMap);
+        PushBack pController = new PushBack(hardwareMap);
         MultipleTelemetry multipleTelemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
 
         waitForStart();
@@ -27,7 +27,7 @@ public class PushBackTest extends LinearOpMode {
             else
                 pController.setPos(pos);
 
-            pController.update();
+            pController.write();
             multipleTelemetry.addData("pos", pos);
             multipleTelemetry.update();
         }

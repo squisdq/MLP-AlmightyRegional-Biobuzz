@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.bobot.Utilities.PowerControllers;
+package org.firstinspires.ftc.teamcode.bobot.Utilities.Control;
 
 public class PSVController {
     private double kP, kS, kV;

@@ -5,7 +5,7 @@ import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
-import org.firstinspires.ftc.teamcode.bobot.Utilities.Datalog.DataLog;
+import org.firstinspires.ftc.teamcode.bobot.Utilities.Log.DataLog;
 import org.firstinspires.ftc.teamcode.bobot.Utilities.Petrichor.PetrichorCore;
 
 import java.util.List;

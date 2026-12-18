@@ -7,13 +7,13 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
-import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Shooter.TurretController;
+import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Shooter.Turret;
 
 @Config
 @TeleOp(group = "!1Tests")
 public class TurretTest extends OpMode {
     MultipleTelemetry multipleTelemetry;
-    TurretController tController;
+    Turret tController;
     public static double tAngle = 0;
 
     FtcDashboard dashboard = FtcDashboard.getInstance();
@@ -21,7 +21,7 @@ public class TurretTest extends OpMode {
 
     @Override
     public void init() {
-        tController = new TurretController(hardwareMap);
+        tController = new Turret(hardwareMap);
 
         multipleTelemetry = new MultipleTelemetry(telemetry, dashboardTelemetry);
     }
@@ -29,7 +29,7 @@ public class TurretTest extends OpMode {
     @Override
     public void loop() {
         tController.setAngle(tAngle);
-        tController.update();
+        tController.write();
         tController.debug(multipleTelemetry);
         multipleTelemetry.update();
     }
