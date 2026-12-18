@@ -32,6 +32,10 @@ public class TurretMath {
         return angleTo(hive, getFuturePose(follower, hive));
     }
 
+    public static double calculateGoalCentricAngle(Pose pose, Vector2D vel, double omega, Pose hive) {
+        return angleTo(hive, getFuturePose(pose, vel, omega, hive));
+    }
+
     public static double calculateGoalCentricAngleWithoutSOTM(Follower follower, Pose hive) {
         return angleTo(hive, shooterPose(follower.pose()));
     }
@@ -62,9 +66,12 @@ public class TurretMath {
     }
 
     public static Pose getFuturePose(Follower follower, Pose hive) {
-        Pose pose = shooterPose(follower.pose());
-        Vector2D vel = follower.velocity().toVector2D();
-        double heading = pose.heading() + follower.velocity().omega * kTurn;
+        return getFuturePose(follower.pose(), follower.velocity().toVector2D(), follower.velocity().omega, hive);
+    }
+
+    public static Pose getFuturePose(Pose robot, Vector2D vel, double omega, Pose hive) {
+        Pose pose = shooterPose(robot);
+        double heading = pose.heading() + omega * kTurn;
 
         if (vel.magnitude() < kMinSpeed) return new Pose(pose.x(), pose.y(), heading);
 

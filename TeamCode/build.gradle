@@ -38,6 +38,10 @@ android {
         }
         jniLibs.useLegacyPackaging true
     }
+
+    testOptions {
+        unitTests.returnDefaultValues = true
+    }
 }
 
 repositories {
@@ -51,7 +55,6 @@ dependencies {
 
     implementation("dev.frozenmilk.sinister:Sloth:0.3.2")
     implementation("com.acmerobotics.slothboard:dashboard:0.3.2+0.6.0")
-    implementation "org.solverslib:core:0.3.6"
-    implementation "org.solverslib:pedroPathing:0.3.6"
+    testImplementation "junit:junit:4.13.2"
 //    adb shell rm -rf /storage/emulated/0/FIRST/dairy/sloth
 }

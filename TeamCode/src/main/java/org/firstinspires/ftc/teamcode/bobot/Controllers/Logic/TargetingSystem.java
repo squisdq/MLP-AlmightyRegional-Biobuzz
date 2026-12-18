@@ -8,6 +8,7 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.bobot.Utilities.Data.MLPConstants;
 import org.firstinspires.ftc.teamcode.bobot.Utilities.Data.PoseStorage;
 import org.firstinspires.ftc.teamcode.bobot.Utilities.Data.ShotTable;
+import org.firstinspires.ftc.teamcode.bobot.Utilities.Log.DataLog;
 
 public class TargetingSystem {
     public enum tModes { gCentric, fCentric, rCentric, pCentric }
@@ -68,6 +69,23 @@ public class TargetingSystem {
 
         flywheel = sMode == sModes.lut ? ShotTable.flywheel.get(lutDistance) : fixF;
         hood = sMode == sModes.lut ? ShotTable.hood.get(lutDistance) : fixHood;
+
+        Pose robot = follower.pose();
+        DataLog.put("x", robot.x());
+        DataLog.put("y", robot.y());
+        DataLog.put("heading", robot.heading());
+        DataLog.put("vx", follower.velocity().toVector2D().x());
+        DataLog.put("vy", follower.velocity().toVector2D().y());
+        DataLog.put("omega", follower.velocity().omega);
+        DataLog.put("hiveX", hive.x());
+        DataLog.put("hiveY", hive.y());
+        DataLog.put("mode", mode.ordinal());
+        DataLog.put("swm", swmOn);
+        DataLog.put("lut", sMode == sModes.lut);
+        DataLog.put("angle", angle);
+        DataLog.put("lutDistance", lutDistance);
+        DataLog.put("flywheel", flywheel);
+        DataLog.put("hood", hood);
     }
 
     public double getAngle() {

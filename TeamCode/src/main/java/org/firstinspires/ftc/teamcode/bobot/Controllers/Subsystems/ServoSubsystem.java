@@ -5,7 +5,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.bobot.Utilities.Hardware.CachingServo;
 
-public class ServoSubsystem implements Subsystem {
+public abstract class ServoSubsystem implements Subsystem {
     protected final CachingServo servo;
     protected double pos;
 

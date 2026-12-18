@@ -167,14 +167,7 @@ public class Robot {
         wasReady = ready;
         feedback.setColor(killed ? Feedback.Color.RED : ready ? Feedback.Color.GREEN : state != State.intake ? Feedback.Color.BLUE : Feedback.Color.VIOLET);
 
-        DataLog.put("x", drive.follower.pose().x());
-        DataLog.put("y", drive.follower.pose().y());
-        DataLog.put("heading", drive.follower.pose().heading());
-        DataLog.put("omega", drive.follower.velocity().omega);
-        DataLog.put("turret", targeting.getAngle());
-        DataLog.put("distance", targeting.getDistance());
-        DataLog.put("flywheel", shooter.getVelocity());
-        DataLog.put("flywheelTarget", targeting.getFlywheel());
+        DataLog.put("flywheelActual", shooter.getVelocity());
         DataLog.put("state", killed ? -1 : state.ordinal());
 
         for (Subsystem subsystem : subsystems)
