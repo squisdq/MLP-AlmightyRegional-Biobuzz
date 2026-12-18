@@ -29,7 +29,7 @@ public class TurretController implements Subsystem {
     }
 
     public void setAngle(double tAngle){
-        this.tAngle = Range.clip(AngleUnit.normalizeDegrees(tAngle), -160, 160);
+        this.tAngle = Range.clip(AngleUnit.normalizeDegrees(tAngle), -175, 175);
     }
 
     public boolean ready(){
@@ -56,4 +56,4 @@ public class TurretController implements Subsystem {
         telemetry.addData("tAngle", tAngle);
         telemetry.addData("ready", ready());
     }
-}
+}
