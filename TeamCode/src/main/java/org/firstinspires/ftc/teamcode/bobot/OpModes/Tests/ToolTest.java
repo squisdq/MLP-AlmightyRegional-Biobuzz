@@ -36,11 +36,11 @@ public class ToolTest extends OpMode {
 
     private Intake intake;
     private Shooter shooter;
-    private Blocker blocker;
-    private PushBack pushBack;
-    private DropDown dropDown;
-    private Hood hood;
-    private Feedback feedback;
+//    private Blocker blocker;
+//    private PushBack pushBack;
+//    private DropDown dropDown;
+//    private Hood hood;
+//    private Feedback feedback;
     private List<Subsystem> subsystems;
     private List<LynxModule> hubs;
     private MultipleTelemetry multipleTelemetry;
@@ -53,13 +53,13 @@ public class ToolTest extends OpMode {
         Scheduler.reset();
         intake = new Intake(hardwareMap);
         shooter = new Shooter(hardwareMap);
-        blocker = new Blocker(hardwareMap);
-        pushBack = new PushBack(hardwareMap);
-        dropDown = new DropDown(hardwareMap);
-        hood = new Hood(hardwareMap);
-        feedback = new Feedback(hardwareMap);
-        feedback.setGamepads(gamepad1);
-        subsystems = Arrays.asList(intake, shooter, blocker, pushBack, dropDown, hood, feedback);
+//        blocker = new Blocker(hardwareMap);
+//        pushBack = new PushBack(hardwareMap);
+//        dropDown = new DropDown(hardwareMap);
+//        hood = new Hood(hardwareMap);
+//        feedback = new Feedback(hardwareMap);
+//        feedback.setGamepads(gamepad1);
+        subsystems = Arrays.asList(intake, shooter);
 
         hubs = hardwareMap.getAll(LynxModule.class);
         for (LynxModule hub : hubs)
@@ -68,18 +68,18 @@ public class ToolTest extends OpMode {
         shoot = race(
                 sequential(
                         instant(() -> intake.setPower(0)),
-                        blocker.open(),
+//                        blocker.open(),
                         infinite(() -> intake.setPower(MLPConstants.shootPower))
                 ),
                 onInterrupt(() -> {
                     intake.setPower(0);
-                    blocker.setBlockPos();
+//                    blocker.setBlockPos();
                 })
         );
 
-        pushBack.write();
-        dropDown.write();
-        blocker.write();
+//        pushBack.write();
+//        dropDown.write();
+//        blocker.write();
 
         pad = new MLPGamepad(gamepad1);
         multipleTelemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
@@ -107,19 +107,19 @@ public class ToolTest extends OpMode {
         }
         if (pad.rightBumper.hold) {
             killed = true;
-            feedback.killed();
+//            feedback.killed();
         }
-        if (pad.y.rising)
-            pushBack.setUpPos();
-        if (pad.a.rising)
-            pushBack.setFlowerPos();
+//        if (pad.y.rising)
+////            pushBack.setUpPos();
+//        if (pad.a.rising)
+////            pushBack.setFlowerPos();
 
         Scheduler.execute();
 
-        if (intake.getPower() != 0 || shoot.isScheduled())
-            dropDown.setDownPos();
-        else
-            dropDown.setUpPos();
+//        if (intake.getPower() != 0 || shoot.isScheduled())
+//            dropDown.setDownPos();
+//        else
+//            dropDown.setUpPos();
 
         if (killed)
             shooter.setIdle(0);
@@ -127,9 +127,9 @@ public class ToolTest extends OpMode {
             shooter.setIdle(MLPConstants.idleF);
         else {
             shooter.setTarget(speed);
-            hood.setPos(angle);
+//            hood.setPos(angle);
         }
-        feedback.setColor(killed ? Feedback.Color.RED : !on ? Feedback.Color.VIOLET : shooter.atTarget() ? Feedback.Color.GREEN : Feedback.Color.BLUE);
+//        feedback.setColor(killed ? Feedback.Color.RED : !on ? Feedback.Color.VIOLET : shooter.atTarget() ? Feedback.Color.GREEN : Feedback.Color.BLUE);
 
         for (Subsystem subsystem : subsystems) {
             subsystem.write();
