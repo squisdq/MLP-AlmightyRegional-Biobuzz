@@ -19,7 +19,7 @@ public class BallDetector implements Subsystem {
     private boolean full;
 
     public BallDetector(HardwareMap hMap) {
-        sensor = new CachingDistanceSensor(hMap, "bigBalsDetector");
+        sensor = new CachingDistanceSensor(hMap, "bigBallsDetector");
     }
 
     @Override
