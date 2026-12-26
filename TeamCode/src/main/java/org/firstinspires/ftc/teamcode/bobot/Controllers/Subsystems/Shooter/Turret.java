@@ -12,7 +12,7 @@ import org.firstinspires.ftc.teamcode.bobot.Utilities.Profiles.TrapezoidProfile;
 
 @Config
 public class Turret implements Subsystem {
-    public static double range = 350, zero = 0, limit = 175, tolerance = 3, maxVel = 450, maxAcc = 3000;
+    public static double range = 399.375, zero = 0, limit = 180, tolerance = 2, maxVel = 400, maxAcc = 2500;
 
     private final SoftServo servo;
     private final TrapezoidProfile profile = new TrapezoidProfile(maxVel / range, maxAcc / range);
@@ -49,6 +49,10 @@ public class Turret implements Subsystem {
 
     @Override
     public void debug(Telemetry telemetry) {
-        telemetry.addData("Turret", "%.1f°  %s", angle, ready() ? "ready" : "moving");
+        telemetry.addLine("----- TURRET CONTROLLER -----");
+        telemetry.addData("TC: Angle", angle);
+        telemetry.addData("TC: Target Pos", servo.getTarget());
+        telemetry.addData("TC: Current Pos", servo.getPosition());
+        telemetry.addData("TC: Ready", ready());
     }
 }

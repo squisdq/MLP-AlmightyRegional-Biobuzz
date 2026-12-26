@@ -140,7 +140,11 @@ public class TargetingSystem {
     }
 
     public void debug(Telemetry telemetry) {
-        telemetry.addData("Targeting", "%s  %s  swm %b  %s", mode, sMode, swmOn, fieldRight ? "right" : "left");
-        telemetry.addData("Shot", "dist %.1f  lut %.1f  f %.0f  hood %.2f", distance, lutDistance, flywheel, hood);
+        telemetry.addData("TS: mode", mode);
+        telemetry.addData("TS: fieldRight", fieldRight);
+        telemetry.addData("TS: distance", distance);
+        Pose future = TurretMath.getFuturePose(follower, hive);
+        telemetry.addData("TS: dx", hive.x() - future.x());
+        telemetry.addData("TS: dy", hive.y() - future.y());
     }
 }

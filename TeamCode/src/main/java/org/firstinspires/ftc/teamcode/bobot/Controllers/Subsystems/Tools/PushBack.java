@@ -10,7 +10,7 @@ public class PushBack extends ServoSubsystem {
     public static double upPos = 0.62, flowerPos = 0.12;
 
     public PushBack(HardwareMap hMap) {
-        super(hMap, "armServo", upPos, 500, 2500);
+        super(hMap, "pushServo", upPos, 600, 2400);
     }
 
     public void setUpPos() {

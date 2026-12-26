@@ -40,6 +40,8 @@ public class Drive {
     }
 
     public void debug(Telemetry telemetry) {
-        telemetry.addData("Pose", "%.1f  %.1f  %.1f°", follower.pose().x(), follower.pose().y(), Math.toDegrees(follower.pose().heading()));
+        telemetry.addData("x", follower.pose().x());
+        telemetry.addData("y", follower.pose().y());
+        telemetry.addData("heading", follower.pose().heading());
     }
 }

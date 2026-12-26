@@ -19,7 +19,6 @@ import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Shooter.Hood;
 import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Shooter.Shooter;
 import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Shooter.Turret;
 import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Subsystem;
-import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Tools.BallDetector;
 import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Tools.DropDown;
 import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Tools.Feedback;
 import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Tools.Intake;
@@ -41,13 +40,12 @@ public class Robot {
     public final Turret turret;
     public final Hood hood;
     public final Feedback feedback;
-    public final BallDetector detector;
     public final TargetingSystem targeting;
     public final Drive drive;
     private final List<Subsystem> subsystems;
 
     private State state = State.intake;
-    private boolean killed, feeding, wasReady, wasFull;
+    private boolean killed, feeding, wasReady;
     private double intakeRequest;
 
     public Robot(HardwareMap hMap, Follower follower) {
@@ -59,8 +57,7 @@ public class Robot {
         turret = new Turret(hMap);
         hood = new Hood(hMap);
         feedback = new Feedback(hMap);
-        detector = new BallDetector(hMap);
-        subsystems = Arrays.asList(detector, intake, shooter, blocker, pushBack, dropDown, turret, hood, feedback);
+        subsystems = Arrays.asList(intake, shooter, blocker, pushBack, dropDown, turret, hood, feedback);
         targeting = new TargetingSystem(follower);
         targeting.setMode(TargetingSystem.tModes.gCentric);
         drive = new Drive(follower);
@@ -136,18 +133,12 @@ public class Robot {
             subsystem.read();
         targeting.update();
 
-        boolean full = detector.isFull();
-        if (full && !wasFull) {
-            feedback.full();
-            if (state == State.intake)
-                state = State.drive2shoot;
-        }
-        wasFull = full;
-
-        double power = state == State.shoot ? (feeding ? MLPConstants.shootPower : 0) : full && intakeRequest > 0 ? 0 : intakeRequest;
+        double power = state == State.shoot ? (feeding ? MLPConstants.shootPower : 0) : intakeRequest;
         intake.setPower(power);
         if (power != 0 || state == State.shoot)
             dropDown.setDownPos();
+        else if (pushBack.getPos() != PushBack.upPos)
+            dropDown.setMidPos();
         else
             dropDown.setUpPos();
 
@@ -176,10 +167,9 @@ public class Robot {
 
     public void debug(Telemetry telemetry) {
         telemetry.addLine("Bismillah");
-        telemetry.addData("State", "%s%s%s", state, killed ? "  KILLED" : "", detector.isFull() ? "  FULL" : "");
         drive.debug(telemetry);
         targeting.debug(telemetry);
-        for (Subsystem subsystem : subsystems)
-            subsystem.debug(telemetry);
+        shooter.debug(telemetry);
+        turret.debug(telemetry);
     }
 }

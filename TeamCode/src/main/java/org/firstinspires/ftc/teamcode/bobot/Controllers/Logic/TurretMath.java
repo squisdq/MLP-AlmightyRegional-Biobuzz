@@ -11,7 +11,7 @@ import org.firstinspires.ftc.teamcode.bobot.Utilities.Math.MLPLut;
 
 @Config
 public class TurretMath {
-    public static double turretX = 0, turretY = 0;
+    public static double turretX = -1.4761, turretY = 0;
     public static double kLatency = 0.05, kTurn = 0.1, brakeTime = 0.5, kMinSpeed = 4;
 
     private static final MLPLut airTimeLinear = MLPLut.builder()

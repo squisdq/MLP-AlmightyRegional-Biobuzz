@@ -13,7 +13,7 @@ import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Tools.Intake;
 @TeleOp(group = "!1Tests")
 public class IntakeTest extends OpMode {
     Intake iController;
-    public static double iPower, armPos;
+    public static double iPower;
 
     FtcDashboard dashboard = FtcDashboard.getInstance();
     Telemetry dashboardTelemetry = dashboard.getTelemetry();

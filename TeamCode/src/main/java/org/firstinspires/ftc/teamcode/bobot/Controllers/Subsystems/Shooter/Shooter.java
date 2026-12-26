@@ -14,7 +14,7 @@ import org.firstinspires.ftc.teamcode.bobot.Utilities.Hardware.CachingVoltageSen
 
 @Config
 public class Shooter implements Subsystem {
-    public static double kP = 0.005, kS = 0.13, kV = 0.00038, threshold = 160, kSpinDown = 0.05, kHysteresis = 0.5, alpha = 1;
+    public static double kP = 0.005, kS = 0.08, kV = 0.00038, threshold = 160, kSpinDown = 0.05, kHysteresis = 0.5, alpha = 1;
     public static double tolerance = 40, holdMs = 50, powerThreshold = 0.002;
 
     private final CachingMotor sMotor1, sMotor2;
@@ -32,8 +32,8 @@ public class Shooter implements Subsystem {
         sMotor2 = new CachingMotor(hMap, "sMotor2");
         sMotor2.setDirection(DcMotorSimple.Direction.FORWARD);
         sMotor2.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
-        sEncoder = new CachingEncoder(sMotor2.get());
-        sEncoder.setReversed(true);
+        sEncoder = new CachingEncoder(sMotor1.get());
+        sEncoder.setReversed(false);
         battery = new CachingVoltageSensor(hMap, "Control Hub");
         controller = new EnhancedPowerController(kP, kS, kV, threshold, kSpinDown, kHysteresis, alpha);
     }
@@ -79,6 +79,11 @@ public class Shooter implements Subsystem {
 
     @Override
     public void debug(Telemetry telemetry) {
-        telemetry.addData("Shooter", "%.0f / %.0f  %s  %s", current, target, controller.getState(), atTarget() ? "ready" : idle ? "idle" : "");
+        telemetry.addLine("----- SHOOTER CONTROLLER -----");
+        telemetry.addData("SC: AtTarget", atTarget());
+        telemetry.addData("SC: Current", current);
+        telemetry.addData("SC: Target", target);
+        telemetry.addData("SC: Idle", idle);
+        telemetry.addData("SC: State", controller.getState());
     }
 }
