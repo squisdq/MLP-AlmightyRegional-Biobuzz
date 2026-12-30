@@ -100,7 +100,8 @@ public class DataLog implements OpModeManagerNotifier.Notifications {
     private static void write(String file, List<String> names, List<double[]> data) {
         File folder = folder();
         folder.mkdirs();
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter(new File(folder, file)))) {
+        File temp = new File(folder, file + ".tmp");
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(temp))) {
             StringBuilder line = new StringBuilder();
             for (int i = 0; i < names.size(); i++)
                 line.append(i > 0 ? "," : "").append(names.get(i));
@@ -116,6 +117,10 @@ public class DataLog implements OpModeManagerNotifier.Notifications {
                 }
                 writer.write(line.append('\n').toString());
             }
-        } catch (IOException ignored) {}
+        } catch (IOException e) {
+            temp.delete();
+            return;
+        }
+        temp.renameTo(new File(folder, file));
     }
 }

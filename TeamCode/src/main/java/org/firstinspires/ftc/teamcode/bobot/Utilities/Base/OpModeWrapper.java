@@ -1,8 +1,6 @@
 package org.firstinspires.ftc.teamcode.bobot.Utilities.Base;
 
-import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
-import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
@@ -18,6 +16,7 @@ import org.firstinspires.ftc.teamcode.bobot.Utilities.Input.BindMapConsumer;
 import org.firstinspires.ftc.teamcode.bobot.Utilities.Input.MLPGamepad;
 import org.firstinspires.ftc.teamcode.bobot.Utilities.Petrichor.PetrichorCore;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.bobot.Utilities.Log.DebugTool;
 
 import java.util.List;
 
@@ -48,7 +47,7 @@ public abstract class OpModeWrapper extends OpMode {
         hubs = hardwareMap.getAll(LynxModule.class);
         for (LynxModule hub : hubs) hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
 
-        telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
+        telemetry = DebugTool.join(telemetry);
         telemetry.setMsTransmissionInterval(200);
         telemetry.setDisplayFormat(Telemetry.DisplayFormat.MONOSPACE);
 

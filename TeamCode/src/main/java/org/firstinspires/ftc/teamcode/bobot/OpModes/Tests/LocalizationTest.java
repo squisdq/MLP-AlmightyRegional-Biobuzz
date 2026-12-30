@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode.bobot.OpModes.Tests;
 
-import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.pedropathing.follower.Follower;
@@ -9,10 +8,10 @@ import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.bobot.Utilities.Base.OpModeWrapper;
 import org.firstinspires.ftc.teamcode.bobot.Utilities.Input.MLPGamepad;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.bobot.Utilities.Log.DebugTool;
 
 @Config
 @TeleOp(group = "!1Tests")
@@ -20,8 +19,6 @@ public class LocalizationTest extends OpMode {
     private Follower follower;
     private MLPGamepad pad;
 
-    FtcDashboard dashboard = FtcDashboard.getInstance();
-    Telemetry dashboardTelemetry = dashboard.getTelemetry();
     MultipleTelemetry multipleTelemetry;
 
     @Override
@@ -29,7 +26,7 @@ public class LocalizationTest extends OpMode {
         follower = Constants.create(hardwareMap);
         follower.setPose(new Pose(72,72, 0));
         follower.update();
-        multipleTelemetry = new MultipleTelemetry(telemetry, dashboardTelemetry);
+        multipleTelemetry = DebugTool.join(telemetry);
 
         pad= new MLPGamepad(gamepad1);
     }

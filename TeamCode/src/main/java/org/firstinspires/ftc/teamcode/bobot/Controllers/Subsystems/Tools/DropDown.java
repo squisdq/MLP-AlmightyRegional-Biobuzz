@@ -7,7 +7,7 @@ import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.ServoSubsyste
 
 @Config
 public class DropDown extends ServoSubsystem {
-    public static double upPos = 0.33, midPos = 0.42, downPos = 0.5;
+    public static double upPos = 0.33, downPos = 0.5;
 
     public DropDown(HardwareMap hMap) {
         super(hMap, "dropServo", upPos, 500, 2500);
@@ -15,10 +15,6 @@ public class DropDown extends ServoSubsystem {
 
     public void setUpPos() {
         pos = upPos;
-    }
-
-    public void setMidPos() {
-        pos = midPos;
     }
 
     public void setDownPos() {
