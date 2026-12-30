@@ -1,13 +1,12 @@
 package org.firstinspires.ftc.teamcode.bobot.OpModes.Tests;
 
-import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Shooter.Turret;
+import org.firstinspires.ftc.teamcode.bobot.Utilities.Log.DebugTool;
 
 @Config
 @TeleOp(group = "!1Tests")
@@ -16,14 +15,11 @@ public class TurretTest extends OpMode {
     Turret tController;
     public static double tAngle = 0;
 
-    FtcDashboard dashboard = FtcDashboard.getInstance();
-    Telemetry dashboardTelemetry = dashboard.getTelemetry();
-
     @Override
     public void init() {
         tController = new Turret(hardwareMap);
 
-        multipleTelemetry = new MultipleTelemetry(telemetry, dashboardTelemetry);
+        multipleTelemetry = DebugTool.join(telemetry);
     }
 
     @Override

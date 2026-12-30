@@ -135,10 +135,8 @@ public class Robot {
 
         double power = state == State.shoot ? (feeding ? MLPConstants.shootPower : 0) : intakeRequest;
         intake.setPower(power);
-        if (power != 0 || state == State.shoot)
+        if (power != 0 || state == State.shoot || pushBack.getPos() != PushBack.upPos)
             dropDown.setDownPos();
-        else if (pushBack.getPos() != PushBack.upPos)
-            dropDown.setMidPos();
         else
             dropDown.setUpPos();
 

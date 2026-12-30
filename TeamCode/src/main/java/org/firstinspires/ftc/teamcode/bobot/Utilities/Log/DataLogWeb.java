@@ -25,7 +25,7 @@ public class DataLogWeb {
 
     private static NanoHTTPD.Response page() throws IOException {
         return NanoHTTPD.newChunkedResponse(NanoHTTPD.Response.Status.OK, "text/html",
-                AppUtil.getInstance().getApplication().getAssets().open("datalog/index.html"));
+                AppUtil.getInstance().getApplication().getAssets().open("DataLog/index.html"));
     }
 
     private static NanoHTTPD.Response list() {

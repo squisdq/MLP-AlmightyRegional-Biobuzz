@@ -11,6 +11,7 @@ import org.firstinspires.ftc.teamcode.bobot.Utilities.Control.EnhancedPowerContr
 import org.firstinspires.ftc.teamcode.bobot.Utilities.Hardware.CachingEncoder;
 import org.firstinspires.ftc.teamcode.bobot.Utilities.Hardware.CachingMotor;
 import org.firstinspires.ftc.teamcode.bobot.Utilities.Hardware.CachingVoltageSensor;
+import org.firstinspires.ftc.teamcode.bobot.Utilities.Log.DataLog;
 
 @Config
 public class Shooter implements Subsystem {
@@ -61,6 +62,7 @@ public class Shooter implements Subsystem {
         sEncoder.update();
         current = sEncoder.getVelocity();
         voltage = battery.getVoltage();
+        DataLog.put("voltage", voltage);
         if (idle || Math.abs(target - current) > tolerance)
             inBandSince = -1;
         else if (inBandSince < 0)
@@ -69,6 +71,7 @@ public class Shooter implements Subsystem {
 
     @Override
     public void write() {
+        DataLog.put("flywheelTarget", target);
         controller.set(kP, kS, kV, threshold, kSpinDown, kHysteresis, alpha);
         double power = idle ? controller.calculateIdle(current, target, voltage) : controller.calculate(current, target, voltage);
         sMotor1.setThreshold(powerThreshold);

@@ -6,7 +6,6 @@ import static com.pedropathing.ivy.commands.Commands.onInterrupt;
 import static com.pedropathing.ivy.groups.Groups.race;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 
-import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.pedropathing.ivy.Command;
@@ -25,6 +24,7 @@ import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Tools.Intake;
 import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Tools.PushBack;
 import org.firstinspires.ftc.teamcode.bobot.Utilities.Data.MLPConstants;
 import org.firstinspires.ftc.teamcode.bobot.Utilities.Input.MLPGamepad;
+import org.firstinspires.ftc.teamcode.bobot.Utilities.Log.DebugTool;
 
 import java.util.Arrays;
 import java.util.List;
@@ -82,7 +82,7 @@ public class ToolTest extends OpMode {
 //        blocker.write();
 
         pad = new MLPGamepad(gamepad1);
-        multipleTelemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
+        multipleTelemetry = DebugTool.join(telemetry);
     }
 
     @Override
