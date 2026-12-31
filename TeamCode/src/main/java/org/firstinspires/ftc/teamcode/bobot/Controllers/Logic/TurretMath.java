@@ -19,7 +19,7 @@ public class TurretMath {
             .add(94, 0.98).add(108, 1.08).add(128, 1.23)
             .build();
 
-    private static Pose shooterPose(Pose pose) {
+    public static Pose shooterPose(Pose pose) {
         Vector2D offset = Vector2D.cartesian(turretX, turretY).rotate(pose.heading());
         return new Pose(pose.x() + offset.x(), pose.y() + offset.y(), pose.heading());
     }

@@ -7,7 +7,7 @@ import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.ServoSubsyste
 
 @Config
 public class PushBack extends ServoSubsystem {
-    public static double upPos = 0.62, flowerPos = 0.12;
+    public static double upPos = 0.38, flowerPos = 0.70;
 
     public PushBack(HardwareMap hMap) {
         super(hMap, "pushServo", upPos, 600, 2400);

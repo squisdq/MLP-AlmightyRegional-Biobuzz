@@ -13,8 +13,7 @@ public class Profiler {
 
     public static void loop() {
         long now = System.nanoTime();
-        if (lastLoop != 0)
-            add("loop", now - lastLoop);
+        add("loop", lastLoop == 0 ? 0 : now - lastLoop);
         lastLoop = last = now;
     }
 
@@ -45,8 +44,10 @@ public class Profiler {
             double sum = 0;
             for (double value : sorted)
                 sum += value;
-            telemetry.addData(entry.getKey(), String.format("avg %.1f  p99 %.1f  max %.1f ms",
-                    sum / count, sorted[(int) (count * 0.99)], sorted[count - 1]));
+            String text = String.format("avg %.1f  p99 %.1f  max %.1f ms", sum / count, sorted[(int) (count * 0.99)], sorted[count - 1]);
+            if (entry.getKey().equals("loop"))
+                text += String.format("  %.0f Hz", 1000 * count / sum);
+            telemetry.addData(entry.getKey(), text);
         }
     }
 }

@@ -61,14 +61,16 @@ public class MatchReplay {
 
                 double angle = swm ? TurretMath.calculateGoalCentricAngle(pose, vel, omega, hive) : TurretMath.calculateEndAngle(pose, hive);
                 double distance = TurretMath.getEndDistance(pose, hive);
-                double lutDistance = swm ? TurretMath.getDistance(TurretMath.getFuturePose(pose, vel, omega, hive), hive) : distance;
+                Pose shot = swm ? TurretMath.getFuturePose(pose, vel, omega, hive) : TurretMath.shooterPose(pose);
+                double dx = Math.abs(hive.x() - shot.x()), dy = Math.abs(hive.y() - shot.y());
+                double lutDistance = Math.hypot(dx, dy);
                 if (distance >= MLPConstants.nearRadius || !hasHold) {
                     hold = angle;
                     hasHold = true;
                 }
                 double flywheelLog = v[names.indexOf("flywheel")], hoodLog = v[names.indexOf("hood")];
-                double flywheel = lut ? ShotTable.flywheel.get(lutDistance) : flywheelLog;
-                double hood = lut ? ShotTable.hood.get(lutDistance) : hoodLog;
+                double flywheel = lut ? ShotTable.flywheel.get(dx, dy) : flywheelLog;
+                double hood = lut ? ShotTable.hood.get(dx, dy) : hoodLog;
                 double angleLog = v[names.indexOf("angle")];
 
                 maxAngle = Math.max(maxAngle, Math.abs(angleLog - hold));

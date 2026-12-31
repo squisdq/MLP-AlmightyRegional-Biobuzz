@@ -8,7 +8,7 @@ import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.ServoSubsyste
 
 @Config
 public class Hood extends ServoSubsystem {
-    public static double minPos = 0.5, maxPos = 1;
+    public static double minPos = 0.5, maxPos = 0.65;
 
     public Hood(HardwareMap hMap) {
         super(hMap, "hServo", minPos, 600, 2400);

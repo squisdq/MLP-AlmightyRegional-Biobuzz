@@ -84,13 +84,13 @@ public abstract class OpModeWrapper extends OpMode {
         robot.update();
         Profiler.mark("subsystems");
 
-        robot.debug(telemetry);
-        debug();
         if (PetrichorCore.on())
             telemetry.addData("petrichor", "%.0f Hz  read %.1f  write %.1f ms  %s",
                     PetrichorCore.hz, PetrichorCore.readMs, PetrichorCore.writeMs, PetrichorCore.error);
         if (profile)
             Profiler.print(telemetry);
+        robot.debug(telemetry);
+        debug();
         telemetry.update();
         Profiler.mark("telemetry");
         DataLog.next();

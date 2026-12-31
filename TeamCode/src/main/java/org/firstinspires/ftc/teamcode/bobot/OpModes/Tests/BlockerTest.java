@@ -20,12 +20,7 @@ public class BlockerTest extends LinearOpMode {
 
         waitForStart();
         while(opModeIsActive()){
-            if(gamepad1.a)
-                bController.setBlockPos();
-            else if(gamepad1.b)
-                bController.setSupplyPos();
-            else
-                bController.setPos(pos);
+            bController.setPos(pos);
 
             bController.write();
             multipleTelemetry.addData("pos", pos);

@@ -57,7 +57,9 @@ public class TargetingSystem {
         }
 
         distance = mode == tModes.pCentric ? TurretMath.getEndDistance(pose, hive) : TurretMath.getDistance(follower, hive);
-        lutDistance = mode == tModes.pCentric || !swmOn ? distance : TurretMath.getFutureDistance(follower, hive);
+        Pose shot = mode == tModes.pCentric || !swmOn ? TurretMath.shooterPose(pose) : TurretMath.getFuturePose(follower, hive);
+        double dx = Math.abs(hive.x() - shot.x()), dy = Math.abs(hive.y() - shot.y());
+        lutDistance = Math.hypot(dx, dy);
 
         if (mode == tModes.gCentric) {
             if (distance >= MLPConstants.nearRadius || !hasHold) {
@@ -67,8 +69,8 @@ public class TargetingSystem {
             angle = holdAngle;
         }
 
-        flywheel = sMode == sModes.lut ? ShotTable.flywheel.get(lutDistance) : fixF;
-        hood = sMode == sModes.lut ? ShotTable.hood.get(lutDistance) : fixHood;
+        flywheel = sMode == sModes.lut ? ShotTable.flywheel.get(dx, dy) : fixF;
+        hood = sMode == sModes.lut ? ShotTable.hood.get(dx, dy) : fixHood;
 
         Pose robot = follower.pose();
         DataLog.put("x", robot.x());

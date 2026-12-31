@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.bobot.OpModes.Tests;
+package org.firstinspires.ftc.teamcode.bobot.OpModes.TeleOp;
 
 import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -9,9 +9,9 @@ import org.firstinspires.ftc.teamcode.bobot.Utilities.Data.MLPConstants;
 import org.firstinspires.ftc.teamcode.bobot.Utilities.Input.BindMap;
 
 @Config
-@TeleOp(group = "!1Tests", name = "TestPOP")
+@TeleOp(group = "!1TeleOp", name = "TestPOP")
 public class TestOp extends OpModeWrapper {
-    public static double speed = 1800, angle = 0.3;
+    public static double speed = 1320, angle = 0.5;
 
     @Override
     protected void setup() {

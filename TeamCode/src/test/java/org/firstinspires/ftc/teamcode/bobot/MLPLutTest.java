@@ -21,7 +21,7 @@ public class MLPLutTest {
     public void shotTableIsMonotonic() {
         double last = 0;
         for (double d = 27; d <= 69; d += 0.5) {
-            double f = ShotTable.flywheel.get(d);
+            double f = ShotTable.flywheel.get(d, 20);
             assertTrue("flywheel drops at " + d, f >= last - 1e-9);
             last = f;
         }
@@ -30,7 +30,7 @@ public class MLPLutTest {
     @Test
     public void shotTableHoodInHoodRange() {
         for (double d = 20; d <= 120; d += 1) {
-            double h = ShotTable.hood.get(d);
+            double h = ShotTable.hood.get(d, 20);
             assertTrue("hood out of range at " + d + ": " + h, h >= 0.3 - 1e-9 && h <= 0.6);
         }
     }

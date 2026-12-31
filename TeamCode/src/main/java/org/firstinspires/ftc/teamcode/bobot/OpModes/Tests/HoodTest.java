@@ -13,7 +13,7 @@ import org.firstinspires.ftc.teamcode.bobot.Utilities.Log.DebugTool;
 @TeleOp(group = "!1Tests")
 public class HoodTest extends LinearOpMode {
     public static double pos = 0.5;
-    public static double distance = 50;
+    public static double dx = 40, dy = 20;
     public static boolean useDistance = false;
 
     @Override
@@ -24,7 +24,7 @@ public class HoodTest extends LinearOpMode {
         waitForStart();
         while(opModeIsActive()){
             if(useDistance)
-                hController.setPos(ShotTable.hood.get(distance));
+                hController.setPos(ShotTable.hood.get(dx, dy));
             else
                 hController.setPos(pos);
 
