@@ -32,7 +32,7 @@ import java.util.List;
 @Config
 @TeleOp(group = "!1Tests", name = "ToolTest")
 public class ToolTest extends OpMode {
-    public static double speed = 1800, angle = 0.3;
+    public static double speed = 1250, angle = 0.3;
 
     private Intake intake;
     private Shooter shooter;

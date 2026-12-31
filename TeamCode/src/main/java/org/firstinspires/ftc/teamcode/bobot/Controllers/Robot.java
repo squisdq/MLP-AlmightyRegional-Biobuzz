@@ -7,6 +7,9 @@ import static com.pedropathing.ivy.commands.Commands.waitUntil;
 import static com.pedropathing.ivy.groups.Groups.race;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 
+import static org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Tools.DropDown.midPos;
+import static org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.Tools.PushBack.flowerPos;
+
 import com.pedropathing.follower.Follower;
 import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -135,10 +138,18 @@ public class Robot {
 
         double power = state == State.shoot ? (feeding ? MLPConstants.shootPower : 0) : intakeRequest;
         intake.setPower(power);
-        if (power != 0 || state == State.shoot || pushBack.getPos() != PushBack.upPos)
+        if (power != 0 || state == State.shoot && pushBack.getPos() != flowerPos)
             dropDown.setDownPos();
+        else if(pushBack.getPos() == flowerPos){
+            dropDown.setMidPos();
+        }
         else
             dropDown.setUpPos();
+
+        if(drive.follower.pose().x() > 20)
+            MLPConstants.shootPower = 0.7;
+        else
+            MLPConstants.shootPower = 0.5;
 
         turret.setAngle(targeting.getAngle());
         if (killed)

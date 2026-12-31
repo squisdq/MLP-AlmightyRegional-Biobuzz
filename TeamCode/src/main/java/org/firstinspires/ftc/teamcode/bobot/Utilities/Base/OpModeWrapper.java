@@ -56,6 +56,7 @@ public abstract class OpModeWrapper extends OpMode {
         robot.initServo();
         robot.feedback.setGamepads(gamepad1, gamepad2);
         follower.setPose(PoseStorage.startPose);
+        robot.setShooter(true);
         follower.update();
 
         pad1 = new MLPGamepad(gamepad1);
