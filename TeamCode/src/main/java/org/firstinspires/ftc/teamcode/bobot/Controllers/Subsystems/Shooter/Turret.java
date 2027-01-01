@@ -31,8 +31,8 @@ public class Turret implements Subsystem {
     }
 
     public void setAngle(double target) {
-        target = AngleUnit.normalizeDegrees(target);
-        angle = Math.abs(target) <= limit ? target : Math.abs(angle) == limit ? angle : Math.copySign(limit, target);
+        double near = angle + AngleUnit.normalizeDegrees(target - angle), wrapped = AngleUnit.normalizeDegrees(target);
+        angle = Math.abs(near) <= limit ? near : Math.abs(wrapped) <= limit ? wrapped : Math.copySign(limit, near);
     }
 
     public boolean ready() {

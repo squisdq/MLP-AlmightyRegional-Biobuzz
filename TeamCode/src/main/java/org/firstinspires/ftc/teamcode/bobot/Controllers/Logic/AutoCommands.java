@@ -16,6 +16,7 @@ public class AutoCommands {
 
     public AutoCommands(Robot robot) {
         this.robot = robot;
+        robot.states.keepUp();
     }
 
     public Command intake() {

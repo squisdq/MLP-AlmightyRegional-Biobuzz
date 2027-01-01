@@ -10,23 +10,29 @@ import org.firstinspires.ftc.teamcode.bobot.Utilities.Hardware.CachingDistanceSe
 
 @Config
 public class BallDetector implements Subsystem {
-    public static double fullDistance = 3, fullMs = 150;
-    public static long intervalMs = 30;
+    public static double fullDistance = 3, fullMs = 100, intervalMs = 50;
 
-    private final CachingDistanceSensor sensor;
-    private final ElapsedTime timer = new ElapsedTime();
-    private double distance;
+    private final CachingDistanceSensor[] sensors;
+    private final double[] distances = {99, 99};
+    private final ElapsedTime timer = new ElapsedTime(), readTimer = new ElapsedTime();
+    private int next;
     private boolean full;
 
     public BallDetector(HardwareMap hMap) {
-        sensor = new CachingDistanceSensor(hMap, "bigBallsDetector");
+        sensors = new CachingDistanceSensor[]{
+                new CachingDistanceSensor(hMap, "bigBallsDetector1"),
+                new CachingDistanceSensor(hMap, "bigBallsDetector2")
+        };
     }
 
     @Override
     public void read() {
-        sensor.setInterval(intervalMs);
-        distance = sensor.getDistance();
-        if (distance > fullDistance)
+        if (readTimer.milliseconds() > intervalMs) {
+            readTimer.reset();
+            distances[next] = sensors[next].getDistance();
+            next = 1 - next;
+        }
+        if (Math.min(distances[0], distances[1]) > fullDistance)
             timer.reset();
         full = timer.milliseconds() > fullMs;
     }
@@ -40,6 +46,6 @@ public class BallDetector implements Subsystem {
 
     @Override
     public void debug(Telemetry telemetry) {
-        telemetry.addData("BallDetector", "%.1f cm  full %b", distance, full);
+        telemetry.addData("BallDetector", "%.1f / %.1f cm  full %b", distances[0], distances[1], full);
     }
 }

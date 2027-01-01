@@ -14,7 +14,7 @@ public class AsyncMotor implements InvocationHandler {
     private volatile double target;
     private double last = Double.NaN;
     private volatile double amps;
-    private volatile boolean wantCurrent;
+    private volatile boolean wantCurrent, wantData;
 
     private AsyncMotor(DcMotorEx motor){
         this.motor = motor;
@@ -39,6 +39,10 @@ public class AsyncMotor implements InvocationHandler {
             case "getCurrent":
                 wantCurrent = true;
                 return args[0] == CurrentUnit.AMPS ? amps : amps * 1000;
+            case "getVelocity":
+            case "getCurrentPosition":
+                wantData = true;
+                break;
             case "hashCode":
                 return System.identityHashCode(proxy);
             case "equals":
@@ -52,7 +56,8 @@ public class AsyncMotor implements InvocationHandler {
     }
 
     void refresh(){
-        motor.getCurrentPosition();
+        if(wantData)
+            motor.getCurrentPosition();
     }
 
     void poll(){

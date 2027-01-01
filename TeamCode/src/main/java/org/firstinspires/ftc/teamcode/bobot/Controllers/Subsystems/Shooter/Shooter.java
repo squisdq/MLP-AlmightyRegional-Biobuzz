@@ -16,7 +16,7 @@ import org.firstinspires.ftc.teamcode.bobot.Utilities.Log.DataLog;
 @Config
 public class Shooter implements Subsystem {
     public static double kP = 0.005, kS = 0.08, kV = 0.00038, threshold = 160, kSpinDown = 0.05, kHysteresis = 0.5, alpha = 0.6;
-    public static double tolerance = 40, holdMs = 50, powerThreshold = 0.002;
+    public static double tolerance = 40, holdMs = 50, powerThreshold = 0.02;
 
     private final CachingMotor sMotor1, sMotor2;
     private final CachingEncoder sEncoder;

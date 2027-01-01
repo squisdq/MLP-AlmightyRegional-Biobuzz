@@ -87,6 +87,11 @@ function ticks(a, b, n) {
   for (let v = Math.ceil(a / step) * step; v <= b + step * 1e-9; v += step) out.push(+v.toFixed(10));
   return out;
 }
+function stats(col, i0, i1) {
+  const v = col.slice(i0, i1 + 1).filter(x => !isNaN(x)).sort();
+  if (!v.length) return null;
+  return {avg: v.reduce((a, b) => a + b, 0) / v.length, p99: v[Math.floor(v.length * 0.99)], max: v[v.length - 1]};
+}
 // pure:end
 
 const $ = id => document.getElementById(id);
@@ -94,8 +99,10 @@ const palette = ['#4fc3f7', '#ff8a65', '#aed581', '#ba68c8', '#ffd54f', '#4db6ac
 let log = null, active = new Set(), view = null, hover = null;
 
 function load(text, title) {
+  const keep = log ? [...active].map(i => log.names[i]) : ['loop'];
   log = parse(text);
-  active = new Set([1, 2].filter(i => i < log.names.length));
+  active = new Set(keep.map(name => log.names.indexOf(name)).filter(i => i > 0));
+  if (!active.size) active = new Set([1, 2].filter(i => i < log.names.length));
   view = {x0: log.t[0], x1: log.t[log.t.length - 1] || 1};
   $('title').textContent = title + ' · ' + log.t.length + ' строк';
   buildList();
@@ -196,7 +203,7 @@ function draw() {
           if (v > mx) mx = v;
         }
         if (mn === Infinity) { pen = false; continue; }
-        const x = m.l + px;
+        const x = X(t[a]);
         pen ? g.lineTo(x, Y(mn, k)) : g.moveTo(x, Y(mn, k));
         g.lineTo(x, Y(mx, k));
         pen = true;
@@ -216,6 +223,14 @@ function draw() {
     $('info').innerHTML = 't = ' + t[idx].toFixed(3) + ' s' + list.map(ci =>
       ' · <span style="color:' + palette[ci % palette.length] + '">' + log.names[ci] + ' ' +
       (isNaN(log.cols[ci][idx]) ? '—' : +log.cols[ci][idx].toPrecision(6)) + '</span>').join('');
+  } else {
+    $('info').innerHTML = 'На экране' + list.map(ci => {
+      const s = stats(log.cols[ci], i0, i1);
+      return ' · <span style="color:' + palette[ci % palette.length] + '">' + log.names[ci] + (s
+        ? ' avg ' + +s.avg.toPrecision(4) + ' p99 ' + +s.p99.toPrecision(4) + ' max ' + +s.max.toPrecision(4) +
+          (log.names[ci] === 'loop' ? ' (' + (1000 / s.avg).toFixed(0) + ' Hz)' : '')
+        : ' —') + '</span>';
+    }).join('');
   }
 }
 
@@ -237,7 +252,7 @@ plot.addEventListener('wheel', e => {
   e.preventDefault();
   const pw = plot.clientWidth - 70, f = (e.offsetX - 58) / pw;
   const span = view.x1 - view.x0, focus = view.x0 + f * span;
-  const next = span * Math.pow(1.0015, e.deltaY);
+  const next = Math.max(0.01, span * Math.pow(1.0015, e.deltaY));
   view = {x0: focus - f * next, x1: focus + (1 - f) * next};
   draw();
 }, {passive: false});
@@ -268,13 +283,19 @@ $('files').onchange = e => {
     .then(r => r.text()).then(text => load(text, e.target.value));
 };
 
-fetch('/datalog/list').then(r => r.json()).then(names => {
-  names.forEach(n => {
-    const option = document.createElement('option');
-    option.value = option.textContent = n;
-    $('files').append(option);
-  });
-}).catch(() => { $('files').style.display = 'none'; });
+let shown = '';
+function refresh() {
+  fetch('/datalog/list').then(r => r.json()).then(names => {
+    if (shown === names.join()) return;
+    shown = names.join();
+    const value = $('files').value;
+    $('files').length = 1;
+    names.forEach(n => $('files').append(new Option(n, n)));
+    $('files').value = value;
+  }).catch(() => { if (!shown) $('files').style.display = 'none'; });
+}
+$('files').onmouseenter = refresh;
+refresh();
 
 draw();
 </script>

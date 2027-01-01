@@ -28,7 +28,6 @@ public class Feedback implements Subsystem {
 
     private final Gamepad.RumbleEffect readyRumble = new Gamepad.RumbleEffect.Builder().addStep(0, 1, 150).build();
     private final Gamepad.RumbleEffect fullRumble = new Gamepad.RumbleEffect.Builder().addStep(1, 0, 120).addStep(0, 0, 80).addStep(1, 0, 120).build();
-    private final Gamepad.RumbleEffect killedRumble = new Gamepad.RumbleEffect.Builder().addStep(1, 1, 500).build();
 
     private final CachingServo lgbt, rgba;
     private Gamepad[] pads = new Gamepad[0];
@@ -57,10 +56,6 @@ public class Feedback implements Subsystem {
     public void full() {
         rumble(fullRumble);
         flash();
-    }
-
-    public void killed() {
-        rumble(killedRumble);
     }
 
     public void flash() {

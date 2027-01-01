@@ -15,8 +15,6 @@ public class SoloOp extends OpModeWrapper {
 
         binds.register("solo", new BindMap()
                 .whileDown(pad1.rightTrigger, robot.shoot())
-//                .onClick(pad1.rightBumper, robot::toggleShooter)
-//                .onHold(pad1.rightBumper, robot::killShooter)
                 .onRise(pad1.start, robot.drive::resetRight)
                 .onRise(pad1.back, robot.drive::resetLeft)
                 .onRise(pad1.x, robot.targeting::sweepMode)

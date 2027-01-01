@@ -12,7 +12,7 @@ import org.firstinspires.ftc.teamcode.bobot.Controllers.Subsystems.ServoSubsyste
 
 @Config
 public class Blocker extends ServoSubsystem {
-    public static double blockPos = 0.52, supplyPos = 0.39, moveMs = 150;
+    public static double blockPos = 0.52, supplyPos = 0.39, moveMs = 100;
 
     public Blocker(HardwareMap hMap) {
         super(hMap, "bServo", blockPos, 600, 2400);

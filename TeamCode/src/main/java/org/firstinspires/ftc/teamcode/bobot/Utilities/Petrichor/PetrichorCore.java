@@ -7,6 +7,7 @@ import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.OpModeManagerNotifier;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.HardwareDevice;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.ServoImplEx;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
@@ -22,6 +23,7 @@ public class PetrichorCore implements OpModeManagerNotifier.Notifications {
     private static final List<AsyncServo> servos = new CopyOnWriteArrayList<>();
     private static final List<AsyncLocalizer> localizers = new CopyOnWriteArrayList<>();
     private static final List<AsyncVoltage> voltages = new CopyOnWriteArrayList<>();
+    private static final List<Runnable> undo = new ArrayList<>();
     private static List<LynxModule> hubs = new ArrayList<>();
     private static volatile boolean on;
     private static Thread thread;
@@ -55,41 +57,26 @@ public class PetrichorCore implements OpModeManagerNotifier.Notifications {
         voltages.add(voltage);
     }
 
+    private static <T extends HardwareDevice> void swap(HardwareMap map, HardwareMap.DeviceMapping<T> mapping, T real, T async){
+        for(String name : new ArrayList<>(map.getNamesOf(real))){
+            map.remove(name, real);
+            mapping.put(name, async);
+            undo.add(() -> mapping.put(name, real));
+        }
+    }
+
     @Override
     public void onOpModePreInit(OpMode opMode){
         if(opMode.getClass().getAnnotation(Petrichor.class) == null)
             return;
 
         HardwareMap map = opMode.hardwareMap;
-        for(DcMotorEx motor : map.getAll(DcMotorEx.class)){
-            DcMotorEx async = AsyncMotor.wrap(motor);
-            for(String name : new ArrayList<>(map.getNamesOf(motor))){
-                map.remove(name, motor);
-                map.dcMotor.remove(name);
-                map.dcMotor.put(name, async);
-                map.put(name, async);
-            }
-        }
-
-        for(ServoImplEx servo : map.getAll(ServoImplEx.class)){
-            ServoImplEx async = new AsyncServo(servo);
-            for(String name : new ArrayList<>(map.getNamesOf(servo))){
-                map.remove(name, servo);
-                map.servo.remove(name);
-                map.servo.put(name, async);
-                map.put(name, async);
-            }
-        }
-
-        for(VoltageSensor sensor : map.getAll(VoltageSensor.class)){
-            VoltageSensor async = AsyncVoltage.wrap(sensor);
-            for(String name : new ArrayList<>(map.getNamesOf(sensor))){
-                map.remove(name, sensor);
-                map.voltageSensor.remove(name);
-                map.voltageSensor.put(name, async);
-                map.put(name, async);
-            }
-        }
+        for(DcMotorEx motor : map.getAll(DcMotorEx.class))
+            swap(map, map.dcMotor, motor, AsyncMotor.wrap(motor));
+        for(ServoImplEx servo : map.getAll(ServoImplEx.class))
+            swap(map, map.servo, servo, new AsyncServo(servo));
+        for(VoltageSensor sensor : map.getAll(VoltageSensor.class))
+            swap(map, map.voltageSensor, sensor, AsyncVoltage.wrap(sensor));
 
         hubs = map.getAll(LynxModule.class);
         for(LynxModule hub : hubs)
@@ -154,6 +141,9 @@ public class PetrichorCore implements OpModeManagerNotifier.Notifications {
             try {
                 motor.stop();
             } catch(RuntimeException ignored){}
+        for(Runnable r : undo)
+            r.run();
+        undo.clear();
         motors.clear();
         servos.clear();
         localizers.clear();

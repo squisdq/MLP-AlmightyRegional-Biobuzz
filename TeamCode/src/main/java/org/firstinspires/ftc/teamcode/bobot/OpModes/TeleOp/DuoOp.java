@@ -17,8 +17,6 @@ public class DuoOp extends OpModeWrapper {
 
         binds.register("duo", new BindMap()
                 .whileDown(pad2.rightTrigger, robot.shoot())
-                .onClick(pad2.rightBumper, robot::toggleShooter)
-                .onHold(pad2.rightBumper, robot::killShooter)
                 .onRise(pad1.start, robot.drive::resetRight)
                 .onRise(pad1.back, robot.drive::resetLeft)
                 .onRise(pad2.x, robot.targeting::sweepMode)

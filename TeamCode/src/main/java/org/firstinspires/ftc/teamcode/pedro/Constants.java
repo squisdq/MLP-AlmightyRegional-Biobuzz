@@ -32,6 +32,7 @@ public class Constants {
                 c.backRightDirection.set(DcMotorSimple.Direction.REVERSE);
 
                 c.manualBrakeMode.set(true);
+                c.powerThreshold.set(0.02);
             }
     );
 

@@ -21,5 +21,7 @@ public class DropDown extends ServoSubsystem {
         pos = downPos;
     }
 
-    public void setMidPos(){pos = downPos;}
+    public void setMidPos() {
+        pos = midPos;
+    }
 }

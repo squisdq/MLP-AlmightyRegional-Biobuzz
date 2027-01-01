@@ -9,17 +9,27 @@ import java.util.Map;
 public class Profiler {
     private static final int size = 256;
     private static final Map<String, double[]> sections = new LinkedHashMap<>();
-    private static long last, lastLoop;
+    private static final Map<String, String> lines = new LinkedHashMap<>();
+    private static long last, lastLoop, lastPrint;
+
+    public static void reset() {
+        sections.clear();
+        lines.clear();
+        lines.put("loop", "");
+        last = lastLoop = lastPrint = 0;
+    }
 
     public static void loop() {
         long now = System.nanoTime();
-        add("loop", lastLoop == 0 ? 0 : now - lastLoop);
+        if (lastLoop != 0)
+            add("loop", now - lastLoop);
         lastLoop = last = now;
     }
 
     public static void mark(String name) {
         long now = System.nanoTime();
-        add(name, now - last);
+        if (last != 0)
+            add(name, now - last);
         last = now;
     }
 
@@ -36,18 +46,24 @@ public class Profiler {
     }
 
     public static void print(Telemetry telemetry) {
-        for (Map.Entry<String, double[]> entry : sections.entrySet()) {
-            double[] samples = entry.getValue();
-            int count = Math.min((int) samples[size], size);
-            double[] sorted = Arrays.copyOf(samples, count);
-            Arrays.sort(sorted);
-            double sum = 0;
-            for (double value : sorted)
-                sum += value;
-            String text = String.format("avg %.1f  p99 %.1f  max %.1f ms", sum / count, sorted[(int) (count * 0.99)], sorted[count - 1]);
-            if (entry.getKey().equals("loop"))
-                text += String.format("  %.0f Hz", 1000 * count / sum);
-            telemetry.addData(entry.getKey(), text);
+        long now = System.nanoTime();
+        if (now - lastPrint > 250000000L) {
+            lastPrint = now;
+            for (Map.Entry<String, double[]> entry : sections.entrySet()) {
+                double[] samples = entry.getValue();
+                int count = Math.min((int) samples[size], size);
+                double[] sorted = Arrays.copyOf(samples, count);
+                Arrays.sort(sorted);
+                double sum = 0;
+                for (double value : sorted)
+                    sum += value;
+                String text = String.format("avg %.1f  p99 %.1f  max %.1f ms", sum / count, sorted[(int) (count * 0.99)], sorted[count - 1]);
+                if (entry.getKey().equals("loop"))
+                    text += String.format("  %.0f Hz", 1000 * count / sum);
+                lines.put(entry.getKey(), text);
+            }
         }
+        for (Map.Entry<String, String> line : lines.entrySet())
+            telemetry.addData(line.getKey(), line.getValue());
     }
 }
