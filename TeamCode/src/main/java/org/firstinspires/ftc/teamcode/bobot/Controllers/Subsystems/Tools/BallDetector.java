@@ -10,7 +10,7 @@ import org.firstinspires.ftc.teamcode.bobot.Utilities.Hardware.CachingDistanceSe
 
 @Config
 public class BallDetector implements Subsystem {
-    public static double fullDistance = 3, fullMs = 100, intervalMs = 50;
+    public static double fullDistance = 1.2, fullMs = 200, intervalMs = 30;
 
     private final CachingDistanceSensor[] sensors;
     private final double[] distances = {99, 99};

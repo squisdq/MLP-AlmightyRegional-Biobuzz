@@ -131,10 +131,10 @@ public class Robot {
             feedback.setColor(Feedback.Color.VIOLET);
         }
 
-        boolean ready = ready();
-        if (ready && !wasReady)
-            feedback.ready();
-        wasReady = ready;
+//        boolean ready = ready();
+//        if (ready && !wasReady)
+//            feedback.ready();
+//        wasReady = ready;
 
         DataLog.put("flywheelActual", shooter.getVelocity());
         DataLog.put("full", detector.isFull());
